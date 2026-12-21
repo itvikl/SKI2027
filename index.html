@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="ואל טורנס 2027 – יוצאים לסקי"><meta property="og:description" content="תוכנית יומית, זמני שבת ומזג אוויר לקבוצה"><meta property="og:image" content="img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07121f"><link rel="apple-touch-icon" href="img/icon-192.png">
+<title>Val Thorens 2027 – יוצאים לסקי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07121f;--card:#0e2236;--line:#1d3a56;--ice:#8fd3ff;--ice2:#d9f1ff;--hot:#ff5a4e;--txt:#e8f3fb;--mut:#8aa5bd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--txt);line-height:1.6;overflow-x:hidden}
+canvas#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+section,header,footer,nav{position:relative;z-index:2}
+nav{position:sticky;top:0;z-index:10;background:rgba(7,18,31,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px 16px;justify-content:center}
+nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:14px;padding:6px 14px;border-radius:99px;white-space:nowrap}
+nav a:hover{color:#fff;background:var(--line)}
+.hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;
+background:var(--bg)}
+.hbg{position:absolute;inset:0;z-index:0;transform:scale(var(--z,1));transform-origin:50% 60%;background:url(img/hero.jpg) center/cover no-repeat;will-change:transform}
+.hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,18,31,.55),rgba(7,18,31,.35) 45%,var(--bg) 100%)}
+.hbg video{z-index:0}
+.tag{letter-spacing:.35em;color:var(--ice);font-size:13px;font-weight:600;direction:ltr}
+h1{font-size:clamp(52px,12vw,150px);font-weight:900;line-height:.95;margin:14px 0;background:linear-gradient(#fff,var(--ice));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:clamp(18px,2.4vw,26px);color:var(--ice2);font-weight:300}
+.count{display:flex;gap:14px;margin-top:40px;direction:ltr;position:relative;z-index:3}
+.count div{background:rgba(14,34,54,.8);border:1px solid var(--line);border-radius:16px;padding:14px 20px;min-width:84px}
+.count b{display:block;font-size:clamp(28px,5vw,46px);font-weight:800;color:#fff}
+.count span{font-size:12px;color:var(--mut)}
+.wrap{max-width:1000px;margin:0 auto;padding:80px 20px}
+h2{font-size:clamp(30px,5vw,48px);font-weight:900;margin-bottom:8px}
+h2 small{display:block;font-size:14px;letter-spacing:.3em;color:var(--hot);font-weight:600;direction:ltr;text-align:right;margin-bottom:4px}
+.lead{color:var(--mut);margin-bottom:36px;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center}
+.stat b{font-size:36px;font-weight:900;color:var(--ice);display:block}
+.stat span{color:var(--mut);font-size:14px}
+.days{display:grid;gap:16px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:.25s}
+.day:hover{border-color:var(--ice);transform:translateY(-2px)}
+.day summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:18px;padding:20px 24px}
+.day summary::-webkit-details-marker{display:none}
+.dn{min-width:74px;text-align:center;background:linear-gradient(160deg,var(--ice),#4aa3e0);color:#06192b;border-radius:14px;padding:8px 6px}
+.dn b{display:block;font-size:30px;font-weight:900;line-height:1}
+.dn span{font-size:12px;font-weight:700}
+.dt{flex:1}
+.dt h3{font-size:22px;font-weight:800}
+.dt p{color:var(--mut);font-size:15px}
+.ico{font-size:34px}
+.chev{color:var(--mut);transition:.25s}
+details[open] .chev{transform:rotate(180deg)}
+.body{padding:0 24px 24px;border-top:1px dashed var(--line)}
+.slot{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid rgba(29,58,86,.5)}
+.slot:last-child{border:0}
+.slot time{min-width:70px;color:var(--ice);font-weight:700;direction:ltr;text-align:right}
+.slot div{flex:1}
+.slot em{font-style:normal;display:inline-block;background:rgba(255,90,78,.15);color:#ff8d84;font-size:12px;padding:1px 10px;border-radius:99px;margin-inline-start:6px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;margin-inline-start:8px;vertical-align:middle}
+.b-g{background:#16a34a33;color:#6ee7a0}.b-b{background:#2563eb33;color:#8fb5ff}.b-r{background:#dc262633;color:#ff8d84}.b-k{background:#ffffff1f;color:#fff}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.av{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:28px;font-weight:900;color:#06192b}
+.p input{background:transparent;border:0;border-bottom:1px dashed var(--line);color:#fff;font:inherit;font-weight:700;text-align:center;width:100%;padding:4px}
+.p input:focus{outline:0;border-color:var(--ice)}
+.p small{color:var(--mut);display:block;margin-top:6px}
+.pack{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.box h4{margin-bottom:10px;font-size:18px}
+.box label{display:flex;gap:10px;align-items:center;padding:5px 0;cursor:pointer;color:var(--txt)}
+.box input{accent-color:var(--ice);width:18px;height:18px}
+.box input:checked+span{text-decoration:line-through;color:var(--mut)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tip{background:linear-gradient(160deg,#102a44,#0e2236);border:1px solid var(--line);border-radius:18px;padding:20px}
+.tip b{display:block;font-size:18px;margin-bottom:4px;color:var(--ice2)}
+.tip p{color:var(--mut);font-size:15px}
+footer{text-align:center;padding:60px 20px 80px;color:var(--mut)}
+footer big{display:block;font-size:clamp(28px,6vw,56px);font-weight:900;color:#fff;margin-bottom:8px}
+@media(max-width:600px){.slot{flex-direction:column;gap:2px}.slot time{text-align:right}.day summary{padding:16px}.ico{display:none}}
+
+.wx{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.wd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center}
+.wd.trip{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice) inset}
+.wd .dd{font-weight:800}.wd .dm{color:var(--mut);font-size:12px}
+.wd .wi{font-size:34px;margin:6px 0}
+.wd .tm{font-weight:700}.wd .tm span{color:var(--mut);font-weight:400}
+.wd .sn{color:var(--ice);font-size:13px;margin-top:4px}
+.wd .wn{color:var(--mut);font-size:12px}
+.wxnote{color:var(--mut);font-size:13px;margin-top:12px}
+.shab{background:linear-gradient(160deg,#2a2210,#0e2236);border:1px solid #6b5a1f;border-radius:22px;padding:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;text-align:center}
+.shab b{display:block;font-size:46px;font-weight:900;color:#ffd37a;direction:ltr}
+.shab span{color:var(--mut);font-size:14px}
+.dimg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:18px 0 6px;display:block}
+.simg{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin-bottom:18px;display:block}
+.ai{color:var(--mut);font-size:12px;margin-top:10px}
+
+/* ===== EXTREME ===== */
+:root{--hz:repeating-linear-gradient(-45deg,#ffd000 0 18px,#111 18px 36px)}
+body.calm{--ice:#ffd37a;--hot:#e0a84a}
+.hero{background-attachment:scroll;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.38}
+.hero>*:not(.hbg){position:relative;z-index:2;opacity:var(--o,1)}
+h1{text-transform:uppercase;font-style:italic;letter-spacing:-.02em;transform:skewX(-6deg);filter:drop-shadow(0 6px 30px rgba(143,211,255,.35))}
+.hz{height:14px;background:var(--hz);position:relative;z-index:3}
+.marq{overflow:hidden;background:#111;border-block:2px solid #ffd000;position:relative;z-index:3;direction:ltr}
+.marq div{display:inline-block;white-space:nowrap;padding:12px 0;font-weight:900;font-style:italic;letter-spacing:.12em;font-size:clamp(18px,3vw,30px);color:#ffd000;animation:mq 22s linear infinite}
+.marq span{margin:0 26px;color:#fff}.marq b{color:var(--hot)}
+@keyframes mq{to{transform:translateX(-50%)}}
+h2{text-transform:uppercase;font-style:italic;transform:skewX(-4deg)}
+.dn{transform:skewX(-8deg);border-radius:6px;background:linear-gradient(160deg,#ffd000,#ff8a00)}
+.day{border-radius:10px;border-inline-start:6px solid var(--hot)}
+.day:hover{transform:translateY(-3px) skewX(-.6deg);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.stat,.tip,.box,.p{border-radius:10px}
+.stat b{font-style:italic}
+.count b.pulse{animation:hb 1s infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.14);color:var(--hot)}}
+.hud{position:fixed;inset-inline-start:14px;bottom:14px;z-index:9;background:rgba(7,18,31,.82);border:1px solid #ffd000;border-radius:8px;padding:8px 14px;direction:ltr;font-weight:900;font-style:italic;pointer-events:none}
+.hud small{display:block;font-size:10px;letter-spacing:.25em;color:#ffd000;font-style:normal}
+.hud b{font-size:24px;color:#fff}
+.hud i{display:block;height:3px;background:#1d3a56;margin-top:4px}.hud i em{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#ffd000,#dc2626);width:0}
+.sh-live{margin-top:18px;background:rgba(255,208,0,.12);border:1px solid #ffd000;border-radius:8px;padding:8px 18px;font-weight:700;position:relative;z-index:3}
+.sh-live b{color:#ffd000;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.reel{position:relative;height:60vh;min-height:340px;overflow:hidden;z-index:3;display:grid;place-items:center;text-align:center}
+.reel video,.reel>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(7,18,31,.15) 30%,rgba(7,18,31,.15) 70%,var(--bg))}
+.reel h3{position:relative;z-index:2;font-size:clamp(44px,10vw,130px);font-weight:900;font-style:italic;color:#fff;text-transform:uppercase;transform:skewX(-6deg);text-shadow:0 6px 40px #000}
+.reel h3 em{color:#ffd000;font-style:italic}
+.adr{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;align-items:end;height:260px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 16px 12px}
+.adr div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--mut)}
+.adr i{display:block;border-radius:4px 4px 0 0;min-height:4px;transition:height 1s;height:0}
+.adr b{color:#fff;font-size:15px}
+.adr .sab i{background:repeating-linear-gradient(#ffd37a 0 6px,#8a6b2a 6px 12px)!important}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.pl li{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(29,58,86,.5)}
+.pl li a{color:var(--ice);text-decoration:none;font-weight:700;direction:ltr}
+.pl form{display:flex;gap:8px;margin-top:14px}
+.pl input{flex:1;background:#07121f;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;font:inherit}
+.pl button{background:#ffd000;color:#111;border:0;border-radius:8px;padding:10px 18px;font-weight:800;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:600px){.adr{gap:5px;padding:14px 8px}.hud{display:none}}
+@media(prefers-reduced-motion:reduce){.marq div,.count b.pulse{animation:none}.hero video,.reel video{display:none}}
+
+.tr-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:6px 16px;font:inherit;font-weight:700;cursor:pointer}
+.chip.on{background:#ffd000;color:#111;border-color:#ffd000}
+.prog{min-width:220px}.prog small{color:var(--mut)}
+.prog div{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:4px}.prog em{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#ffd000,#dc2626);transition:width .5s}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.tc.done{opacity:.6}
+.tv{aspect-ratio:16/9;background:#000;position:relative}
+.tv video,.tv iframe{width:100%;height:100%;border:0;display:block}
+.tv a{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(160deg,#12395c,#07121f);text-decoration:none}
+.ti{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ti h4{font-size:18px;font-weight:800}.ti p{color:var(--mut);font-size:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta span{font-size:12px;font-weight:700;background:#ffffff14;border-radius:99px;padding:2px 10px}
+.ti label{margin-top:auto;display:flex;gap:8px;align-items:center;cursor:pointer;padding-top:6px}
+.ti input{accent-color:#ffd000;width:18px;height:18px}
+.empty{background:var(--card);border:2px dashed #6b5a1f;border-radius:10px;padding:30px;text-align:center;color:var(--mut);grid-column:1/-1}
+.empty b{color:#ffd000;display:block;font-size:22px;margin-bottom:6px}
+.empty code{direction:ltr;display:inline-block;background:#07121f;border-radius:6px;padding:2px 8px;color:var(--ice)}
+
+.today{background:linear-gradient(120deg,#ffd000,#ff8a00);color:#111;border-radius:10px;padding:14px 20px;margin-bottom:18px;font-weight:800;display:none}
+.today small{display:block;font-weight:600}
+.badge-today{background:#111;color:#ffd000;border-radius:6px;padding:1px 10px;font-size:12px;margin-inline-start:8px;vertical-align:middle}
+.mission{margin:14px 0 4px;border:1px solid #ffd000;background:rgba(255,208,0,.08);border-radius:8px;padding:10px 14px;font-weight:700}
+.mission b{color:#ffd000}
+.story{font-style:italic;color:var(--ice2);margin:14px 0 0}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.mapbox svg{width:100%;height:auto;display:block}
+.mapbox .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.node text{fill:#fff;font-weight:800;font-size:15px}
+.node circle{fill:#07121f;stroke:#ffd000;stroke-width:3}
+.node.on circle{fill:#ffd000}
+.edge{stroke:#1d3a56;stroke-width:3;fill:none}
+.route{stroke:#ff5a4e;stroke-width:6;fill:none;stroke-linecap:round;stroke-dasharray:14 12;animation:dash 1s linear infinite;filter:drop-shadow(0 0 6px #ff5a4e)}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.mapnote{color:var(--mut);font-size:13px;margin-top:8px}
+.crew .p{text-align:right}
+.crew .p input{display:block;margin-top:6px;text-align:right;font-size:14px;font-weight:400}
+.crew .p input.nm{font-size:18px;font-weight:800;text-align:center}
+.crew .p input.nk{color:#ffd000;font-weight:800;text-align:center}
+.snd{position:fixed;right:14px;left:auto;bottom:14px;z-index:9;background:rgba(7,18,31,.85);border:1px solid var(--line);color:#fff;border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.snd[disabled]{opacity:.5;cursor:not-allowed}
+.teaser video{width:100%;border-radius:10px;border:1px solid var(--line);background:#000;display:block}
+.share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.share a,.share button{background:#25d366;color:#06240f;border:0;border-radius:99px;padding:10px 22px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.share .alt{background:var(--card);color:#fff;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="hud"><small>ALTITUDE</small><b id="alt">2,300</b> m<i><em id="altb"></em></i></div>
+
+<nav>
+  <a href="#top">ראשי</a><a href="#plan">תוכנית יומית</a><a href="#map">מפה</a><a href="#training">אימונים</a><a href="#shabbat">זמני שבת</a><a href="#weather">מזג אוויר</a><a href="#adr">אדרנלין</a><a href="#music">פלייליסט</a><a href="#team">הקבוצה</a><a href="#pack">ציוד</a><a href="#tips">טיפים</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hbg"><video src="vid/pov.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video></div>
+  <div class="tag">VAL THORENS · 3 VALLÉES · FRANCE</div>
+  <h1>ואל טורנס<br>2027</h1>
+  <div class="sub">8 חברים · 7 לילות · שלג אחד גדול</div>
+  <div class="sub" style="margin-top:6px;font-weight:600">7–14 בינואר 2027</div>
+  <div class="count" id="count">
+    <div><b id="cd">--</b><span>ימים</span></div>
+    <div><b id="ch">--</b><span>שעות</span></div>
+    <div><b id="cm">--</b><span>דקות</span></div>
+    <div><b id="cs" class="pulse">--</b><span>שניות</span></div>
+  </div>
+  <div class="sh-live">🕯️ עד כניסת שבת בואל טורנס: <b id="shl">--</b></div>
+</header>
+<div class="hz"></div>
+<div class="marq"><div id="mq"></div></div>
+
+<section class="wrap">
+  <h2><small>THE PLACE</small>הכפר הגבוה באירופה</h2>
+  <p class="lead">ואל טורנס יושבת על 2,300 מטר, מה שאומר שלג מובטח גם בלב העונה. מכאן מתחברים לאזור 3 העמקים, אחד ממתחמי הסקי הגדולים בעולם.</p>
+  <div class="stats">
+    <div class="stat"><b>2,300m</b><span>גובה הכפר</span></div>
+    <div class="stat"><b>3,230m</b><span>פסגת Cime Caron</span></div>
+    <div class="stat"><b>~600km</b><span>מסלולים ב-3 העמקים</span></div>
+    <div class="stat"><b>8</b><span>חבר'ה בלי בלמים</span></div>
+  </div>
+</section>
+
+<section class="wrap" id="plan" style="padding-top:20px">
+  <h2><small>DAY BY DAY</small>התוכנית היומית</h2>
+  <p class="lead">לחצו על יום כדי לפתוח. התוכנית גמישה, והמזג אוויר ומצב השלג מחליטים בסוף.</p>
+  <div class="today" id="today"></div>
+  <div class="days" id="days"></div>
+</section>
+
+<section class="wrap" id="shabbat" style="padding-top:20px">
+  <h2><small>SHABBAT</small>זמני שבת בואל טורנס</h2>
+  <p class="lead">שבת פרשת וארא (8–9 בינואר 2027). שבת היא יום מנוחה בתוכנית: בלי גלישה ובלי רכבלים.</p>
+  <img class="simg" src="img/shabbat.jpg" alt="שולחן שבת בצריף מושלג" loading="lazy">
+  <div class="shab">
+    <div><span>הדלקת נרות · שישי 8.1</span><b>16:50</b><span>18 דקות לפני השקיעה</span></div>
+    <div><span>צאת שבת · שבת 9.1</span><b>18:00</b><span>50 דקות אחרי השקיעה</span></div>
+  </div>
+  <p class="wxnote">הזמנים לפי Hebcal לקואורדינטות של ואל טורנס, ולא מביאים בחשבון את ההרים שחוסמים את האופק. שווה לשאול את הרב של הקבוצה על מנהג ההדלקה והצאת, ואם צריך לקבוע זמן שונה בגלל ההרים.</p>
+</section>
+
+<section class="wrap" id="map" style="padding-top:20px">
+  <h2><small>ROUTE MAP</small>מפת המסלולים</h2>
+  <p class="lead">בחרו יום וראו לאן הולכים. המפה סכמטית ולא מדויקת במרחקים.</p>
+  <div class="mapbox"><div class="btns" id="mapBtns"></div>
+   <svg viewBox="0 0 600 380" role="img" aria-label="מפה סכמטית של 3 העמקים"><g id="mapSvg"></g></svg>
+   <p class="mapnote" id="mapNote"></p><p class="mapnote">לניווט בפועל משתמשים במפת הפיסטות הרשמית של 3 העמקים.</p></div>
+</section>
+
+<section class="wrap teaser" id="teaser" style="padding-top:20px">
+  <h2><small>TEASER</small>הטיזר של הטיול</h2>
+  <p class="lead">22 שניות להרים את האווירה. אפשר להוריד ולשלוח בקבוצה.</p>
+  <video src="vid/teaser.mp4" controls playsinline preload="none" poster="img/og.jpg"></video>
+  <div class="share"><a class="alt" href="vid/teaser.mp4" download>הורדת הסרטון</a></div>
+</section>
+
+<section class="wrap" id="training" style="padding-top:20px">
+  <h2><small>PRE-SEASON TRAINING</small>אימוני הכנה לסקי</h2>
+  <p class="lead">סרטוני אימון כדי להגיע לשלג חזקים. <span id="trDays"></span></p>
+  <div class="tr-top"><div class="chips" id="trChips"></div><div class="prog"><small id="trProgT">0 מתוך 0 הושלמו</small><div><em id="trProg"></em></div></div></div>
+  <div class="tgrid" id="trGrid"></div>
+</section>
+
+<section class="wrap" id="weather" style="padding-top:20px">
+  <h2><small>FORECAST</small>מזג האוויר בהר</h2>
+  <p class="lead">תחזית חיה ל-7 הימים הקרובים בגובה ~2,300 מטר בואל טורנס. מתעדכנת בכל כניסה לדף.</p>
+  <div class="wx" id="wx"><div class="wxnote">טוען תחזית...</div></div>
+  <p class="wxnote" id="wxnote"></p>
+</section>
+
+<div class="reel"><video src="vid/summit.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><h3>Send <em>it</em></h3></div>
+<div class="hz"></div>
+
+<section class="wrap" id="adr" style="padding-top:60px">
+  <h2><small>ADRENALINE</small>מד האדרנלין</h2>
+  <p class="lead">עד כמה כל יום עוצמתי. שבת היא יום מנוחה ולכן היא מסומנת בזהב.</p>
+  <div class="adr" id="adrBars"></div>
+</section>
+
+<section class="wrap" id="music" style="padding-top:20px">
+  <h2><small>PLAYLIST</small>פלייליסט לדרך</h2>
+  <p class="lead">שירי חימום לרכב ולרכבל. לחצו על שיר כדי לפתוח ביוטיוב. מוזיקה בשבת לא מתאימה, אז אין כאן שום דבר שמתנגן מעצמו.</p>
+  <div class="pl"><ul id="plist"></ul>
+    <form id="pform"><input id="pin" placeholder="הוסיפו שיר (שם + אמן)" aria-label="הוספת שיר"><button>הוסף</button></form>
+    <p class="wxnote">השירים שמוסיפים נשמרים רק במכשיר הזה. כדי לשתף, כל אחד שולח את ההצעות לווטסאפ של הקבוצה.</p></div>
+</section>
+
+<section class="wrap" id="team" style="padding-top:20px">
+  <h2><small>THE CREW</small>הקבוצה</h2>
+  <p class="lead">ערכו שם, כינוי, תפקיד וסלוגן לכל אחד. נשמר אוטומטית במכשיר שלכם.</p>
+  <div class="team" id="teamGrid"></div>
+</section>
+
+<section class="wrap" id="pack" style="padding-top:20px">
+  <h2><small>PACKING</small>מה לוקחים</h2>
+  <p class="lead">סמנו מה כבר ארוז. הסימונים נשמרים.</p>
+  <div class="pack" id="packGrid"></div>
+</section>
+
+<section class="wrap" id="tips" style="padding-top:20px">
+  <h2><small>GOOD TO KNOW</small>טיפים מהירים</h2>
+  <p class="lead">כמה דברים שכדאי לדעת לפני שמגיעים.</p>
+  <div class="tips">
+    <div class="tip"><b>🎿 סקי פס</b><p>כדאי לקנות פס 3 עמקים מראש אונליין. זה חוסך תור ולרוב גם כסף.</p></div>
+    <div class="tip"><b>⏰ יוצאים מוקדם</b><p>הפיסטות הכי טובות הן ב-9:00 עד 11:00. אחר כך ארוחת צהריים ארוכה בהר.</p></div>
+    <div class="tip"><b>🪖 קסדה</b><p>חובה אצלנו. ואם מישהו ירד מחוץ למסלולים, ציוד מפולות הוא תנאי להצטרפות.</p></div>
+    <div class="tip"><b>📍 נקודת מפגש</b><p>קובעים נקודת מפגש לכל יום ומשתפים מיקום בווטסאפ, כי אין קליטה בכל מקום.</p></div>
+    <div class="tip"><b>🧴 קרם הגנה</b><p>בגובה 3,000 מטר השמש חזקה והשלג מחזיר אותה. מורחים גם בחורף.</p></div>
+    <div class="tip"><b>🛂 מסמכים</b><p>דרכון בתוקף, ביטוח נסיעות שמכסה ספורט חורף, וכרטיס אשראי בינלאומי.</p></div>
+  </div>
+</section>
+
+<button class="snd" id="snd">🔊 אווירה</button>
+<footer>
+  <big>נתראה על ההר ❄️</big>
+  <div class="share"><a id="wa" target="_blank" rel="noopener">שתפו בווטסאפ</a></div>
+  <p>ואל טורנס 2027 · 7–14 בינואר</p>
+  <p class="ai">התמונות באתר נוצרו ב-AI והן אילוסטרציה, לא צילומים אמיתיים של הריזורט.</p>
+</footer>
+
+<script>
+/* ---------- countdown ---------- */
+const target=new Date('2027-01-07T00:00:00');
+function tick(){
+  let d=target-new Date();if(d<0)d=0;
+  const s=Math.floor(d/1000);
+  cd.textContent=Math.floor(s/86400);
+  ch.textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');
+  cm.textContent=String(Math.floor(s%3600/60)).padStart(2,'0');
+  cs.textContent=String(s%60).padStart(2,'0');
+}
+tick();setInterval(tick,1000);
+
+/* ---------- plan ---------- */
+const DAYS=[
+{n:7,w:'חמישי',i:'✈️',t:'נוחתים ומיד גולשים',s:'נחיתה בליון, נסיעה להרים וגלישה ראשונה אחר הצהריים',slots:[
+ ['בוקר','נחיתה בליון (LYS). אוספים מזוודות ורכב או הסעה, ויוצאים כמה שיותר מהר.'],
+ ['בדרך','נסיעה של בערך 3.5 עד 4 שעות לואל טורנס. עוצרים רק פעם אחת לקפה ולקניות בסופר.'],
+ ['13:30','מגיעים לכפר, זורקים מזוודות בדירה ולובשים בגדי סקי. <em>בלי לפרק</em>'],
+ ['14:00','לוקחים ציוד סקי ופס. כדאי להזמין מראש כדי שלא יהיה תור.'],
+ ['14:45','עולים להר לגלישה ראשונה, ריצות קלות בכחולים וירוקים סביב הכפר <span class="badge b-g">ירוק</span><span class="badge b-b">כחול</span>'],
+ ['16:30','המעליות נסגרות בערך בשעה הזו. יורדים, שותים בירה ראשונה ופורקים את המזוודות.'],
+ ['20:30','ארוחת ערב בכפר <em>טוסט ראשון</em>. לילה מוקדם כי מחר גולשים כל היום.']]},
+{n:8,w:'שישי',i:'🕯️',t:'גלישה קצרה וכניסת שבת',s:'גולשים עד אחר הצהריים וחוזרים להתכונן. הדלקת נרות ב-16:50',slots:[
+ ['08:45','ארוחת בוקר ויוצאים. מורחים קרם ומתחילים.'],
+ ['09:30','ריצות חימום בפיסטות הכחולות והירוקות סביב הכפר <span class="badge b-b">כחול</span>'],
+ ['12:00','צהריים מוקדם על ההר, ארוחה קלה ומהירה.'],
+ ['13:00','עולים לפסגה: רכבל Cime Caron לנוף של 360 מעלות <span class="badge b-r">אדום</span>'],
+ ['14:45','ריצה אחרונה! מורידים סקי ומחזירים ציוד לדירה. <em>שעון שבת</em>'],
+ ['15:15','מתקלחים, מתלבשים לשבת ומסדרים את השולחן.'],
+ ['16:50','הדלקת נרות. <em>כניסת שבת</em>'],
+ ['17:30','תפילת קבלת שבת ואחריה סעודת ליל שבת משותפת.']]},
+{n:9,w:'שבת',i:'🕍',t:'שבת בהרים',s:'שבת שלום. מנוחה, טיול רגלי וקרוב. צאת השבת ב-18:00',slots:[
+ ['בוקר','שינה ארוכה, תפילת שחרית ואחריה קידוש וסעודה.'],
+ ['12:30','טיול רגלי בכפר או בשלג, במרחק שמתאים לעירוב ולתחום שבת, לפי הרב.'],
+ ['15:00','מנוחה, קריאה, משחקי שולחן ושיעור קצר או דבר תורה.'],
+ ['17:00','מנחה וסעודה שלישית.'],
+ ['18:00','צאת שבת והבדלה. <em>מוצאי שבת</em>'],
+ ['19:30','ארוחת ערב חגיגית ומשחקים. הולכים לישון מוקדם כי מחר עולים להר.']]},
+{n:10,w:'ראשון',i:'🏔️',t:'לחצות לעמק השני',s:'Les Menuires ו-Saint-Martin-de-Belleville',slots:[
+ ['09:00','יורדים מאזור ואל טורנס אל Les Menuires. מסלולים ארוכים ורחבים.'],
+ ['11:30','ממשיכים ל-Saint-Martin-de-Belleville, כפר סבוי מסורתי מאבן ועץ.'],
+ ['13:00','צהריים בצריף הרים. מי שמקפיד על כשרות מביא אוכל מהדירה או מזמין מראש.'],
+ ['15:00','חוזרים בסלאלום איטי אל הכפר, ובדרך עוצרים לעוד תמונה אחת.'],
+ ['18:30','אפרס סקי: שוקו חם או וין חם על המרפסת.'],
+ ['21:00','משחקי קלפים או קריוקי בדירה.']]},
+{n:11,w:'שני',i:'🚠',t:'מריבל ו-Courchevel',s:'היום של המרחקים. הולכים רחוק',slots:[
+ ['08:30','הולכים מוקדם כי היום הארוך: יורדים אל מריבל דרך Mottaret.'],
+ ['11:00','מריבל, פיסטות מעוצבות ורחבות <span class="badge b-b">כחול</span><span class="badge b-r">אדום</span>'],
+ ['13:00','צהריים בקורשוול, עם אוכל שהבאתם או אוכל שהזמנתם מראש.'],
+ ['15:00','עוד כמה ריצות בקורשוול, ואז חוזרים לעמק שלנו לפני שהמעליות נסגרות.'],
+ ['17:30','אל תפספסו את המעלית האחרונה חזרה! <em>חשוב</em>'],
+ ['20:30','ארוחה חגיגית: ראקלט או פונדו בבית, או מה שמתאים לקבוצה.']]},
+{n:12,w:'שלישי',i:'🧊',t:'הקרחון והגבהים',s:'Péclet, Orelle והמסלולים הגבוהים ביותר',slots:[
+ ['09:00','עולים גבוה: קרחון Péclet, ומסלולי הפסגה המושלגים ביותר.'],
+ ['11:00','יורדים לצד Orelle, עמק הצד של הרכבל הארוך. מסלולים אדומים וארוכים.'],
+ ['13:00','צהריים בעמק Orelle, מסעדה קטנה בלי הקהל.'],
+ ['15:00','חוזרים אל ואל טורנס ומנצלים את השעות האחרונות של האור.'],
+ ['17:00','אפרס סקי קצר, ובדרך למטה עוצרים לצילומי שקיעה על השלג.'],
+ ['21:00','ערב משחקי שולחן ופיצה.']]},
+{n:13,w:'רביעי',i:'🎉',t:'היום האחרון על ההר',s:'סוגרים בגדול, מסלולים אהובים וחגיגה',slots:[
+ ['09:00','חוזרים למסלולים שאהבתם הכי הרבה השבוע. כל אחד בוחר ריצה.'],
+ ['12:30','צהריים ארוכים, אולי ב-La Folie Douce שלמעלה, ואפרס סקי עד הערב. <em>חגיגה</em>'],
+ ['15:30','צילום קבוצתי אחרון עם הנוף.'],
+ ['17:00','מחזירים את הציוד לחנות ומתחילים לארוז.'],
+ ['20:30','ארוחת ערב סיום, כולם יחד. נאומים, טוסטים ובדיחות פנימיות.']]},
+{n:14,w:'חמישי',i:'🛬',t:'הביתה',s:'נפרדים מההר, ומתחילים לתכנן את השנה הבאה',slots:[
+ ['08:00','ארוחת בוקר אחרונה, צ\'ק אאוט ובדיקה שלא שכחנו כלום.'],
+ ['09:00','נסיעה של 3.5 עד 4 שעות לשדה התעופה בליון. קובעים יציאה לפי שעת הטיסה ומוסיפים שוליים לפקקים.'],
+ ['צהריים','טיסה חזרה מליון. ישנים במטוס, יש לכם על מה.'],
+ ['ערב','מגיעים הביתה עם שיזוף של משקפי סקי.']]}
+];
+
+const STORY={
+7:{s:'הטיסה נוחתת. אף אחד לא מתכוון לפרק מזוודות.',st:'07:40. ליון. הדלת נפתחת והאוויר כבר מריח שלג. הרכב נוסע, הדרכים מתעקלות, וההר מתקרב.',m:'להיות על הרכבל הראשון עד 14:45.'},
+8:{s:'האחרון על ההר לפני שהשבת נכנסת.',st:'הפסגה נראית אחרת מגובה 3,200 מטר. יש רק שעות ספורות עד שהנרות נדלקים, וצריך לנצל כל ריצה.',m:'לרדת מהפסגה ולהיות בדירה לפני 15:15.'},
+9:{s:'ההר לא הולך לשום מקום. אנחנו נעצור.',st:'השלג יורד בשקט. בלי רכבלים ובלי טלפונים, רק האנשים שהבאתם איתכם והשולחן שהכנתם.',m:'סעודה שלישית בלי למהר.'},
+10:{s:'עוברים לעמק השני ולא מסתכלים אחורה.',st:'מוצאי שבת. הרגליים רעבות, הפיסטות ארוכות, וסן-מרטן מחכה בסוף הדרך.',m:'להגיע לסן-מרטן-דה-בלוויל ולחזור על הסקי.'},
+11:{s:'היום הכי ארוך. שלוש עמקים ביום אחד.',st:'מריבל, קורשוול, ושוב ואל טורנס. אם הקבוצה לא תזוז מוקדם, המעלית האחרונה תעזוב בלעדיה.',m:'לחזור לעמק שלנו לפני סגירת המעליות.'},
+12:{s:'מעל העננים. שם הכי קר והכי יפה.',st:'הקרחון נוצץ בשמש, והרוח חותכת. מי שירד מהר, ינצח.',m:'להגיע לגובה הכי גבוה ולרדת בסטייל.'},
+13:{s:'הריצה האחרונה. עושים אותה כאילו שהיא הראשונה.',st:'כל אחד בוחר את הנתיב שאהב הכי הרבה. בערב מרימים כוסית על מה שהיה.',m:'לצלם תמונה קבוצתית אחת על הפסגה.'},
+14:{s:'הולכים הביתה עם סיפור.',st:'הרכב נוסע בחזרה, המטוס ממריא, והסיפור כבר מתחיל להיות אגדה.',m:'לתכנן את השנה הבאה לפני הנחיתה.'}
+};
+DAYS.forEach(d=>{const x=STORY[d.n];if(x){d.s=x.s;d.st=x.st;d.m=x.m}});
+document.getElementById('days').innerHTML=DAYS.map((d,k)=>`
+<details class="day" data-n="${d.n}" ${k===0?'open':''}>
+ <summary>
+  <div class="dn"><b>${d.n}</b><span>ינואר · ${d.w}</span></div>
+  <div class="dt"><h3>${d.t}</h3><p>${d.s}</p></div>
+  <div class="ico">${d.i}</div><div class="chev">▼</div>
+ </summary>
+ <div class="body"><img class="dimg" src="img/d${d.n}.jpg" alt="${d.t}" loading="lazy">${d.st?`<p class="story">${d.st}</p>`:''}${d.m?`<div class="mission"><b>משימה:</b> ${d.m}</div>`:''}${d.slots.map(s=>`<div class="slot"><time>${s[0]}</time><div>${s[1]}</div></div>`).join('')}</div>
+</details>`).join('');
+
+/* ---------- team ---------- */
+const colors=['#8fd3ff','#ff8d84','#ffd37a','#9be7b0','#c5a8ff','#ffb27a','#7ae7e0','#f4a6d7'];
+const defRoles=['הנהג','מנהל הפונדו','הראשון למעלה','המצלם','הקברניט','מנהל המוזיקה','הקופה','האחרון למטה'];
+let crew=JSON.parse(localStorage.getItem('ski_crew')||'null')||Array.from({length:8},(_,i)=>({n:'משתתף '+(i+1),k:'',r:defRoles[i],q:''}));
+teamGrid.classList.add('crew');
+teamGrid.innerHTML=crew.map((c,i)=>`<div class="p"><div class="av" style="background:${colors[i]}">${i+1}</div>
+<input class="nm" value="${c.n}" data-i="${i}" data-f="n" aria-label="שם">
+<input class="nk" value="${c.k}" placeholder="כינוי" data-i="${i}" data-f="k" aria-label="כינוי">
+<input value="${c.r}" placeholder="תפקיד" data-i="${i}" data-f="r" aria-label="תפקיד">
+<input value="${c.q}" placeholder="סלוגן אישי" data-i="${i}" data-f="q" aria-label="סלוגן"></div>`).join('');
+teamGrid.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){crew[t.dataset.i][t.dataset.f]=t.value;localStorage.setItem('ski_crew',JSON.stringify(crew))}});
+
+/* ---------- packing ---------- */
+const PACK={'🧥 ביגוד':['מעיל סקי','מכנסי סקי','שכבה תרמית עליונה ותחתונה','גרביים לסקי (3 זוגות)','כפפות + כפפות רזרבה','כובע צמר ו-Buff'],
+'🥽 ציוד':['קסדה','משקפי סקי','משקפי שמש','קרם הגנה ומשחת שפתיים','כרטיס סקי פס','מטען נייד וכבל'],
+'🧳 כללי':['דרכון בתוקף','ביטוח נסיעות (כולל ספורט חורף)','כרטיס אשראי ויורו','נעלי אפרס סקי','בגד ים לספא','תרופות אישיות']};
+const saved=JSON.parse(localStorage.getItem('ski_pack')||'{}');
+packGrid.innerHTML=Object.entries(PACK).map(([g,it])=>`<div class="box"><h4>${g}</h4>${it.map(x=>`<label><input type="checkbox" data-k="${x}" ${saved[x]?'checked':''}><span>${x}</span></label>`).join('')}</div>`).join('');
+packGrid.addEventListener('change',e=>{saved[e.target.dataset.k]=e.target.checked;localStorage.setItem('ski_pack',JSON.stringify(saved))});
+
+
+/* ---------- weather ---------- */
+(async()=>{
+ const W={0:['☀️','בהיר'],1:['🌤️','בהיר ברובו'],2:['⛅','מעונן חלקית'],3:['☁️','מעונן'],45:['🌫️','ערפל'],48:['🌫️','ערפל'],
+ 51:['🌦️','טפטוף'],53:['🌦️','טפטוף'],55:['🌦️','טפטוף'],61:['🌧️','גשם'],63:['🌧️','גשם'],65:['🌧️','גשם חזק'],
+ 71:['🌨️','שלג קל'],73:['🌨️','שלג'],75:['❄️','שלג כבד'],77:['🌨️','גרגירי שלג'],80:['🌦️','ממטרים'],81:['🌧️','ממטרים'],82:['🌧️','ממטרים חזקים'],
+ 85:['🌨️','ממטרי שלג'],86:['❄️','ממטרי שלג כבדים'],95:['⛈️','סופת רעמים'],96:['⛈️','סופת רעמים'],99:['⛈️','סופת רעמים']};
+ const box=document.getElementById('wx');
+ try{
+  const u='https://api.open-meteo.com/v1/forecast?latitude=45.298&longitude=6.581&elevation=2300&timezone=Europe%2FParis&forecast_days=7'
+   +'&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max';
+  const j=await (await fetch(u)).json(),d=j.daily;
+  const heb=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+  box.innerHTML=d.time.map((t,i)=>{
+   const dt=new Date(t+'T12:00:00'),w=W[d.weather_code[i]]||['❔','—'];
+   const trip=dt>=new Date('2027-01-07T00:00:00')&&dt<=new Date('2027-01-14T23:59:59');
+   return `<div class="wd ${trip?'trip':''}"><div class="dd">יום ${heb[dt.getDay()]}</div><div class="dm">${dt.getDate()}/${dt.getMonth()+1}${trip?' · בטיול':''}</div>
+   <div class="wi">${w[0]}</div><div class="wn">${w[1]}</div>
+   <div class="tm">${Math.round(d.temperature_2m_max[i])}° <span>/ ${Math.round(d.temperature_2m_min[i])}°</span></div>
+   <div class="sn">❄ ${d.snowfall_sum[i].toFixed(1)} ס״מ</div><div class="wn">רוח ${Math.round(d.wind_speed_10m_max[i])} קמ״ש</div></div>`}).join('');
+  document.getElementById('wxnote').textContent='מקור: Open-Meteo. ימי הטיול (7–14 בינואר) יסומנו במסגרת ברגע שייכנסו לטווח התחזית.';
+ }catch(e){box.innerHTML='<div class="wxnote">לא הצלחנו לטעון תחזית כרגע. נסו לרענן.</div>'}
+})();
+
+
+/* ---------- EXTREME js ---------- */
+// marquee
+mq.innerHTML=(('SEND IT<span>◆</span>3 VALLÉES<span>◆</span>600 KM<span>◆</span>3,230 M<span>◆</span>NO FEAR<span>◆</span><b>8 CREW</b><span>◆</span>').repeat(8));
+// altitude HUD
+const alt=document.getElementById('alt'),altb=document.getElementById('altb');
+function altTick(){const m=document.documentElement.scrollHeight-innerHeight;const p=m>0?Math.min(1,scrollY/m):0;
+ alt.textContent=Math.round(2300+p*930).toLocaleString('en');altb.style.width=(p*100)+'%';
+ const h=document.querySelector('.hero');if(h){const q=Math.min(1,scrollY/innerHeight);h.style.setProperty('--z',(1+q*.45).toFixed(3));h.style.setProperty('--o',(1-q*.8).toFixed(3))}}
+addEventListener('scroll',altTick,{passive:true});altTick();
+// shabbat live countdown (candle lighting 8 Jan 2027 16:50 Paris = 15:50 UTC)
+const cl=new Date('2027-01-08T15:50:00Z');
+function shTick(){let d=cl-new Date();const el=document.getElementById('shl');
+ if(d<=0){el.textContent='שבת שלום 🕯️';return}
+ const s=Math.floor(d/1000);el.textContent=Math.floor(s/86400)+'d '+String(Math.floor(s%86400/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+shTick();setInterval(shTick,1000);
+// calm mode in shabbat section
+new IntersectionObserver(es=>es.forEach(e=>document.body.classList.toggle('calm',e.isIntersecting)),{threshold:.35}).observe(document.getElementById('shabbat'));
+// adrenaline
+const ADR=[['7',3,'חמישי'],['8',2,'שישי'],['9',0,'שבת'],['10',4,'ראשון'],['11',5,'שני'],['12',5,'שלישי'],['13',4,'רביעי'],['14',1,'חמישי']];
+const adrCol=['#2b4a63','#16a34a','#84cc16','#ffd000','#ff8a00','#dc2626'];
+adrBars.innerHTML=ADR.map(a=>`<div class="${a[1]===0?'sab':''}"><b>${a[1]===0?'🕯️':a[1]}</b><i data-h="${a[1]===0?35:a[1]*18}" style="background:${adrCol[a[1]]}"></i><span>${a[0]}.1<br>${a[2]}</span></div>`).join('');
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){adrBars.querySelectorAll('i').forEach(i=>i.style.height=i.dataset.h+'%');o.disconnect()}}),{threshold:.3}).observe(adrBars);
+// playlist
+const SONGS=['AC/DC – Thunderstruck','Queen – Don\'t Stop Me Now','Survivor – Eye of the Tiger','Eminem – Lose Yourself','Kanye West – Stronger','Imagine Dragons – Believer'];
+const mySongs=JSON.parse(localStorage.getItem('ski_songs')||'[]');
+function plRender(){plist.innerHTML=SONGS.concat(mySongs).map(x=>`<li><span>${x.replace(/</g,'&lt;')}</span><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x)}">▶ YouTube</a></li>`).join('')}
+plRender();
+pform.addEventListener('submit',e=>{e.preventDefault();const v=pin.value.trim();if(!v)return;mySongs.push(v);localStorage.setItem('ski_songs',JSON.stringify(mySongs));pin.value='';plRender()});
+
+
+/* ---------- TRAINING ---------- */
+/* להוספת סרטון: הוסיפו שורה למערך. type: 'file' (קובץ בתיקייה vid/training), 'youtube' (מזהה או קישור), או 'link' (כל קישור אחר).
+   דוגמה: {id:'sq1',title:'סקוואט קיר',cat:'רגליים',level:'קל',min:8,desc:'3 סטים של 40 שניות',type:'file',src:'vid/training/squat.mp4'} */
+const TRAINING=[
+];
+(function(){
+ const grid=document.getElementById('trGrid'),chips=document.getElementById('trChips');
+ const done=JSON.parse(localStorage.getItem('ski_train')||'{}');let cat='הכל';
+ const dl=Math.ceil((new Date('2027-01-07T00:00:00')-new Date())/864e5);
+ document.getElementById('trDays').textContent=dl>0?'נשארו '+dl+' ימים להתאמן.':'';
+ function player(v){
+  if(v.type==='file')return `<video src="${v.src}" controls preload="metadata" playsinline></video>`;
+  if(v.type==='youtube'){const m=String(v.src).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);const id=m?m[1]:v.src;return `<iframe src="https://www.youtube-nocookie.com/embed/${id}" allowfullscreen loading="lazy" title="${v.title}"></iframe>`}
+  return `<a href="${v.src}" target="_blank" rel="noopener">▶ פתח סרטון</a>`}
+ function render(){
+  const cats=['הכל',...new Set(TRAINING.map(v=>v.cat).filter(Boolean))];
+  chips.innerHTML=TRAINING.length?cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${c}">${c}</button>`).join(''):'';
+  const list=TRAINING.filter(v=>cat==='הכל'||v.cat===cat);
+  grid.innerHTML=list.length?list.map(v=>`<div class="tc ${done[v.id]?'done':''}"><div class="tv">${player(v)}</div><div class="ti"><h4>${v.title}</h4><div class="meta">${v.cat?`<span>${v.cat}</span>`:''}${v.level?`<span>${v.level}</span>`:''}${v.min?`<span>${v.min} דק׳</span>`:''}</div>${v.desc?`<p>${v.desc}</p>`:''}<label><input type="checkbox" data-id="${v.id}" ${done[v.id]?'checked':''}> עשיתי את האימון</label></div></div>`).join('')
+   :`<div class="empty"><b>האימונים בדרך 💪</b>עוד לא הועלו סרטונים. מעלים קובץ לתיקייה <code>vid/training</code> ומוסיפים שורה למערך <code>TRAINING</code> בקוד, והסרטון מופיע כאן.</div>`;
+  const n=TRAINING.length,d=TRAINING.filter(v=>done[v.id]).length;
+  document.getElementById('trProgT').textContent=d+' מתוך '+n+' הושלמו';
+  document.getElementById('trProg').style.width=(n?d/n*100:0)+'%';
+ }
+ chips.addEventListener('click',e=>{if(e.target.dataset.c){cat=e.target.dataset.c;render()}});
+ grid.addEventListener('change',e=>{if(e.target.dataset.id){done[e.target.dataset.id]=e.target.checked;localStorage.setItem('ski_train',JSON.stringify(done));render()}});
+ render();
+})();
+
+
+/* ---------- TODAY MODE ---------- */
+(function(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date()); // YYYY-MM-DD
+ const m=parts.match(/^2027-01-(\d\d)$/);if(!m)return;const n=+m[1];const d=DAYS.find(x=>x.n===n);if(!d)return;
+ document.querySelectorAll('.day').forEach(el=>{el.open=(+el.dataset.n===n)});
+ const el=document.querySelector('.day[data-n="'+n+'"]');
+ if(el){el.querySelector('h3').insertAdjacentHTML('beforeend','<span class="badge-today">היום</span>');el.scrollIntoView({block:'center'})}
+ const t=document.getElementById('today');t.style.display='block';
+ t.innerHTML='🔥 היום, יום '+d.w+' '+n+'.1 · '+d.t+'<small>משימה: '+(d.m||'')+'</small>';
+})();
+
+/* ---------- MAP ---------- */
+(function(){
+ const N={sm:['Saint-Martin',90,150],lm:['Les Menuires',200,205],vt:['Val Thorens',330,275],or:['Orelle',500,325],me:['Méribel',290,100],co:['Courchevel',470,60]};
+ const E=[['sm','lm'],['lm','vt'],['vt','me'],['me','co'],['vt','or'],['lm','me']];
+ const R={7:['vt'],8:['vt'],10:['vt','lm','sm'],11:['vt','me','co'],12:['vt','or'],13:['vt']};
+ const box=document.getElementById('mapSvg'),btns=document.getElementById('mapBtns');let cur=10;
+ function draw(){
+  const r=R[cur]||[];
+  let h=E.map(e=>`<path class="edge" d="M${N[e[0]][1]},${N[e[0]][2]} L${N[e[1]][1]},${N[e[1]][2]}"/>`).join('');
+  if(r.length>1)h+=`<polyline class="route" points="${r.map(k=>N[k][1]+','+N[k][2]).join(' ')}"/>`;
+  h+=Object.entries(N).map(([k,v])=>`<g class="node ${r.includes(k)?'on':''}"><circle cx="${v[1]}" cy="${v[2]}" r="10"/><text x="${v[1]+16}" y="${v[2]+5}">${v[0]}</text></g>`).join('');
+  box.innerHTML=h;
+  document.getElementById('mapNote').textContent=cur===9?'שבת: בלי גלישה ובלי מעברים. נשארים בכפר.':(r.length>1?'מסלול היום: '+r.map(k=>N[k][0]).join(' ← '):'היום נשארים באזור ואל טורנס.');
+ }
+ btns.innerHTML=DAYS.map(d=>`<button class="chip ${d.n===cur?'on':''}" data-n="${d.n}">${d.n}.1 ${d.w}</button>`).join('');
+ btns.addEventListener('click',e=>{if(e.target.dataset.n){cur=+e.target.dataset.n;btns.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===cur));draw()}});
+ draw();
+})();
+
+/* ---------- SOUND ---------- */
+(function(){
+ const b=document.getElementById('snd');let ctx,g,on=false;
+ const now=Date.now(),a=Date.parse('2027-01-08T15:50:00Z'),z=Date.parse('2027-01-09T17:00:00Z');
+ if(now>=a&&now<=z){b.disabled=true;b.textContent='🕯️ שבת: בלי סאונד';return}
+ b.onclick=()=>{
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();
+   const buf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=buf.getChannelData(0);let l=0;
+   for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5}
+   const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;
+   const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=700;
+   g=ctx.createGain();g.gain.value=0;
+   const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.12;lg.gain.value=.05;lfo.connect(lg).connect(g.gain);lfo.start();
+   src.connect(f).connect(g).connect(ctx.destination);src.start()}
+  on=!on;ctx.resume();g.gain.setTargetAtTime(on?.12:0,ctx.currentTime,.4);
+  b.textContent=on?'🔇 כבה אווירה':'🔊 אווירה';
+ };
+})();
+
+/* ---------- SHARE + PWA ---------- */
+document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent('ואל טורנס 2027 ⛷️❄️ כל התוכנית כאן: '+location.href);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- snow ---------- */
+const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ for(let i=0;i<90;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,v:Math.random()*.8+.3,d:Math.random()*Math.PI*2});
+ (function f(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.75)';
+  fl.forEach(p=>{p.y+=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+  requestAnimationFrame(f)})();
+}
+</script>
+</body>
+</html>
