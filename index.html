@@ -667,7 +667,17 @@ const TRAINING=[
 
 /* ---------- SHARE + PWA ---------- */
 document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent('ואל טורנס 2027 ⛷️❄️ כל התוכנית כאן: '+location.href);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ const had=!!navigator.serviceWorker.controller;let rl=false;
+ // a new version took over: reload once so the page and its data match the new release
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  const chk=()=>reg.update().catch(()=>{});
+  chk();setInterval(chk,10*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+  addEventListener('online',chk);
+ }).catch(()=>{});
+}
 
 /* ---------- snow ---------- */
 const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
