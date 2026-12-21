@@ -6,6 +6,7 @@
 <meta property="og:title" content="ואל טורנס 2027 – יוצאים לסקי"><meta property="og:description" content="תוכנית יומית, זמני שבת ומזג אוויר לקבוצה"><meta property="og:image" content="img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07121f"><link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script>(function(){try{if(sessionStorage.getItem('ski_intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.documentElement.classList.add('intro-on')}catch(e){}})()</script>
 <title>Val Thorens 2027 – יוצאים לסקי</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -211,9 +212,80 @@ h2{text-transform:uppercase;font-style:italic;transform:skewX(-4deg)}
 .vn b{font-size:17px}.vn small{color:var(--mut)}.vn .chip{align-self:flex-start;margin-top:6px;font-size:13px;padding:3px 12px}
 .tcat{grid-column:1/-1;color:#ffd000;font-weight:900;margin-top:6px;letter-spacing:.1em}
 @media(max-width:600px){#lmap{height:62vh}}
+
+/* ===== INTRO ===== */
+#intro{display:none;position:fixed;inset:0;z-index:1000;overflow:hidden;background:#07121f;touch-action:none;transition:opacity .6s}
+html.intro-on #intro{display:block}
+html.intro-on{overflow:hidden}
+/* cable-car scene (revealed when the gate opens) */
+#intro .cab{position:absolute;inset:0;overflow:hidden;background:#07121f;transform-origin:50% 55%;transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .9s}
+#intro.arrive .cab{transform:scale(1.5);opacity:0}
+#intro .sway{position:absolute;inset:0;animation:sway 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-.5deg) translateX(-4px)}to{transform:rotate(.5deg) translateX(4px)}}
+#intro .view{position:absolute;left:-10%;top:-10%;width:120%;height:120%;object-fit:cover;transform:translateY(30%) scale(1.55);filter:brightness(.45) saturate(.7);transition:transform 4.6s cubic-bezier(.35,0,.25,1),filter 4.6s ease-out}
+#intro.go .view{transform:translateY(0) scale(1.04);filter:none}
+#intro .cab::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.65) 100%)}
+#intro .mull{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 clamp(14px,3vw,34px) #0b1620,inset 0 0 40px 20px #000a;
+ background:linear-gradient(90deg,transparent calc(50% - 7px),#0b1620 calc(50% - 7px) calc(50% + 7px),transparent calc(50% + 7px))}
+#intro .rope{position:absolute;left:-10%;width:120%;height:3px;background:#0b1620;top:18%;transform:rotate(-8deg);box-shadow:0 0 6px #000;pointer-events:none}
+#intro .alt2{position:absolute;inset-inline:0;bottom:9%;text-align:center;color:#fff;direction:ltr;text-shadow:0 2px 20px #000;z-index:2}
+#intro .alt2 small{display:block;letter-spacing:.4em;font-size:12px;color:#ffd000;font-weight:800}
+#intro .alt2 b{font-size:clamp(54px,12vw,120px);font-weight:900;font-style:italic;line-height:1;font-variant-numeric:tabular-nums}
+#intro .alt2 span{font-size:clamp(20px,4vw,34px);font-weight:800;margin-inline-start:8px}
+#intro .alt2 i{display:block;width:min(320px,70vw);height:4px;background:#ffffff33;margin:12px auto 0;border-radius:4px;overflow:hidden}
+#intro .alt2 i em{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#ffd000,#dc2626)}
+#intro .wel{position:absolute;inset-inline:0;top:22%;text-align:center;color:#fff;font-weight:900;font-style:italic;font-size:clamp(34px,9vw,96px);line-height:1;text-shadow:0 4px 30px #000;opacity:0;transform:scale(.9);transition:.7s;z-index:2}
+#intro .wel small{display:block;font-size:.28em;letter-spacing:.35em;color:#ffd000;font-style:normal;margin-top:10px}
+#intro.arriving .wel{opacity:1;transform:none}
+/* gate + ski pass */
+#intro .gate{position:absolute;inset:0;z-index:3;pointer-events:auto}
+#intro .gl,#intro .gr{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(#0a1c30,#07121f);transition:transform 1s cubic-bezier(.7,0,.2,1)}
+#intro .gl{left:0;border-right:14px solid transparent;border-image:repeating-linear-gradient(-45deg,#ffd000 0 18px,#111 18px 36px) 1}
+#intro .gr{right:0;border-left:14px solid transparent;border-image:repeating-linear-gradient(-45deg,#ffd000 0 18px,#111 18px 36px) 1}
+#intro.open .gl{transform:translateX(-102%)}
+#intro.open .gr{transform:translateX(102%)}
+#intro.open .gate{pointer-events:none}
+#intro.open .pass,#intro.open .cap,#intro.open .prog{opacity:0;transform:translate(-50%,-50%) scale(.9);transition:.4s}
+#intro .cap{position:absolute;inset-inline:0;top:12%;text-align:center;color:#fff;font-weight:900;font-size:clamp(20px,3.6vw,34px);font-style:italic;transition:.4s}
+#intro.open .cap{transform:none}
+#intro .cap small{display:block;color:#8aa5bd;font-weight:400;font-style:normal;font-size:15px;margin-top:6px}
+#intro .pass{position:absolute;left:50%;top:50%;width:min(340px,86vw);aspect-ratio:1.6;transform:translate(-50%,-50%);border-radius:18px;padding:18px 20px;color:#fff;direction:ltr;cursor:pointer;user-select:none;-webkit-user-select:none;
+ background:linear-gradient(135deg,#12395c,#1b6fa8 55%,#8fd3ff);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px #ffffff33 inset;overflow:hidden;transition:.4s}
+#intro .pass b{display:block;font-size:13px;letter-spacing:.3em;color:#ffd000}
+#intro .pass h4{font-size:clamp(24px,6vw,32px);font-weight:900;font-style:italic;line-height:1.05;margin:6px 0}
+#intro .pass .row{display:flex;justify-content:space-between;align-items:flex-end;position:absolute;left:20px;right:20px;bottom:16px;font-size:12px;letter-spacing:.12em}
+#intro .pass .bar{height:30px;width:120px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 9px);opacity:.85}
+#intro .pass .chip2{position:absolute;right:20px;top:18px;width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#ffe58a,#c79a2a)}
+#intro .scan{position:absolute;left:0;right:0;height:4px;top:0;background:#38f58b;box-shadow:0 0 24px 8px #38f58b88;opacity:0}
+#intro .pass.hold .scan{opacity:1;animation:scan 1s linear infinite}
+@keyframes scan{from{top:0}to{top:100%}}
+#intro .pass.ok{background:linear-gradient(135deg,#0d5c35,#16a34a 60%,#7ee9a6);transform:translate(-50%,-50%) scale(1.04)}
+#intro .prog{position:absolute;left:50%;top:calc(50% + min(130px,28vw));transform:translateX(-50%);width:min(340px,86vw);text-align:center;color:#fff;font-weight:800}
+#intro .prog div{height:8px;background:#ffffff22;border-radius:9px;overflow:hidden;margin-top:8px}
+#intro .prog em{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#ffd000)}
+#intro .skip{position:absolute;top:14px;left:14px;z-index:6;background:#07121fcc;color:#fff;border:1px solid #ffffff55;border-radius:99px;padding:8px 18px;font:inherit;font-weight:700;cursor:pointer}
+#intro.quiet{display:grid;place-items:center;text-align:center;color:#ffd37a;font-weight:900;font-size:clamp(32px,7vw,64px);transition:opacity 1.2s}
+#intro.quiet small{display:block;color:#8aa5bd;font-size:18px;font-weight:400;margin-top:8px}
 </style>
 </head>
 <body>
+<div id="intro" role="dialog" aria-label="מסך פתיחה">
+  <button class="skip" id="introSkip">דלג ›</button>
+  <div class="cab"><div class="sway">
+    <img class="view" src="img/hero.jpg" alt=""><div class="rope"></div><div class="mull"></div>
+    <div class="wel">VAL THORENS<small>WELCOME · 2027</small></div>
+    <div class="alt2"><small>ALTITUDE</small><b id="introAlt">1,300</b><span>m</span><i><em id="introAltBar"></em></i></div>
+  </div></div>
+  <div class="gate">
+    <div class="gl"></div><div class="gr"></div>
+    <div class="cap">כניסה לרכבל<small>החזיקו את הסקי-פס על הקורא</small></div>
+    <div class="pass" id="introPass" tabindex="0" role="button" aria-label="החזיקו לסריקת סקי-פס">
+      <div class="chip2"></div><b>SKI PASS · 3 VALLÉES</b><h4>VAL THORENS<br>2027</h4>
+      <div class="row"><div>RIDERS ×8<br>07 – 14 · 01 · 2027</div><div class="bar"></div></div><div class="scan"></div>
+    </div>
+    <div class="prog"><span id="introMsg">👆 החזיקו על הכרטיס</span><div><em id="introBar"></em></div></div>
+  </div>
+</div>
 <canvas id="snow"></canvas>
 <div class="hud"><small>ALTITUDE</small><b id="alt">2,300</b> m<i><em id="altb"></em></i></div>
 
@@ -678,6 +750,55 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   addEventListener('online',chk);
  }).catch(()=>{});
 }
+
+
+/* ---------- INTRO ---------- */
+(function(){
+ const root=document.documentElement,el=document.getElementById('intro');
+ if(!root.classList.contains('intro-on')){el&&el.remove();return}
+ const done=()=>{try{sessionStorage.setItem('ski_intro','1')}catch(e){}root.classList.remove('intro-on');setTimeout(()=>el.remove(),50);window.scrollTo(0,0)};
+ // Shabbat window (candle lighting 8 Jan 15:50Z -> havdalah 9 Jan ~17:00Z): quiet version, no flashing or motion effects
+ const now=Date.now();
+ if(now>=Date.parse('2027-01-08T15:50:00Z')&&now<=Date.parse('2027-01-09T17:00:00Z')){
+  el.innerHTML='<div>🕯️ שבת שלום<small>ואל טורנס 2027</small></div>';el.className='quiet';
+  setTimeout(()=>{el.style.opacity=0;setTimeout(done,1200)},1800);return;
+ }
+ let finished=false,scanned=false,hold=0,raf=0,t0=0;
+ const pass=document.getElementById('introPass'),bar=document.getElementById('introBar'),msg=document.getElementById('introMsg');
+ const skip=()=>{if(finished)return;finished=true;el.style.opacity=0;setTimeout(done,600)};
+ document.getElementById('introSkip').onclick=skip;
+ addEventListener('keydown',e=>{if(e.key==='Escape')skip()});
+ // stage 2: the cable car climbs, altitude counter runs 1,300 -> 3,200 m, then we arrive
+ function ascend(){
+  el.classList.add('go');
+  const altEl=document.getElementById('introAlt'),altBar=document.getElementById('introAltBar'),D=4600,s0=performance.now();
+  (function step(t){
+   if(finished)return;
+   const p=Math.min(1,(t-s0)/D),e=1-Math.pow(1-p,2.2);
+   altEl.textContent=Math.round(1300+e*1900).toLocaleString('en');altBar.style.width=(e*100)+'%';
+   if(p<1)requestAnimationFrame(step);
+   else{el.classList.add('arriving');setTimeout(()=>{if(finished)return;el.classList.add('arrive');finished=true;setTimeout(done,950)},900)}
+  })(s0);
+ }
+ // stage 1: ski-pass scan opens the gate
+ function openGate(){
+  if(scanned)return;scanned=true;cancelAnimationFrame(raf);
+  pass.classList.remove('hold');pass.classList.add('ok');msg.textContent='✓ ACCESS GRANTED';bar.style.width='100%';
+  setTimeout(()=>{el.classList.add('open');setTimeout(ascend,700)},450);
+ }
+ function tick(t){
+  if(scanned)return;hold=Math.min(1,(t-t0)/900);bar.style.width=(hold*100)+'%';
+  if(hold>=1)openGate();else raf=requestAnimationFrame(tick);
+ }
+ function start(){if(scanned)return;pass.classList.add('hold');msg.textContent='סורק...';t0=performance.now();raf=requestAnimationFrame(tick)}
+ function stop(){if(scanned)return;cancelAnimationFrame(raf);pass.classList.remove('hold');bar.style.width='0';msg.textContent='👆 החזיקו על הכרטיס'}
+ pass.addEventListener('pointerdown',e=>{e.preventDefault();start()});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>pass.addEventListener(ev,stop));
+ pass.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();start()}});
+ pass.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')stop()});
+ // nobody touched the card: scan automatically
+ setTimeout(()=>{if(!scanned&&!pass.classList.contains('hold'))start()},4500);
+})();
 
 /* ---------- snow ---------- */
 const c=document.getElementById('snow'),x=c.getContext('2d');let W,H,fl=[];
