@@ -270,6 +270,8 @@ h2{text-transform:uppercase;font-style:italic;transform:skewX(-4deg)}
 <section class="wrap" id="map" style="padding-top:20px">
   <h2><small>REAL ROUTE MAP</small>מפת המסלולים המדויקת</h2>
   <p class="lead">מפת טופוגרפיה אמיתית של ואל טורנס ושלושת העמקים. בחרו יום כדי לראות את המסלול שלו, פיסטה אחרי פיסטה ורכבל אחרי רכבל.</p>
+  <div class="fdcard" style="border-color:#ffd000;background:linear-gradient(120deg,#ffd00022,#2563eb22)"><b>🏨 הבסיס שלנו: Les Balcons de Val Thorens ★4</b>
+    <p>321 Rue des Balcons, 73440 Val Thorens. לפי אתר הריזידנס, יש גלישה ישירה אל הפיסטות דרך Plein Sud הכחולה, והקטע האחרון שלה טכני למתחילים. שאטל חינם מהקבלה, צ'ק-אין מ-17:00 וצ'ק-אאוט עד 10:00. מקבץ ה-ESF ב-Rue du Soleil, כ-500 מטר דרך Castor et Pollux הכחולה.</p></div>
   <div class="mapbox">
     <div class="chips" id="mapDays"></div>
     <div class="chips" id="mapSegs" style="margin-top:8px"></div>
@@ -381,10 +383,10 @@ const DAYS=[
 {n:7,w:'חמישי',i:'✈️',t:'נוחתים ומיד גולשים',s:'נחיתה בליון, נסיעה להרים וגלישה ראשונה אחר הצהריים',slots:[
  ['בוקר','נחיתה בליון (LYS). אוספים מזוודות ורכב או הסעה, ויוצאים כמה שיותר מהר.'],
  ['בדרך','נסיעה של בערך 3.5 עד 4 שעות לואל טורנס. עוצרים רק פעם אחת לקפה ולקניות בסופר.'],
- ['13:30','מגיעים לכפר, זורקים מזוודות בדירה ולובשים בגדי סקי. <em>בלי לפרק</em>'],
- ['14:00','לוקחים ציוד סקי ופס. כדאי להזמין מראש כדי שלא יהיה תור.'],
+ ['13:30','מגיעים ל-Les Balcons (321 Rue des Balcons). צ\'ק-אין רשמי רק מ-17:00, לכן מבקשים להשאיר מזוודות בקבלה (פתוחה 24 שעות) ולובשים בגדי סקי. <em>לבדוק מראש</em>'],
+ ['14:00','לוקחים ציוד סקי בחנות Intersport שבתוך הריזידנס ופס. כדאי להזמין מראש כדי שלא יהיה תור.'],
  ['14:45','עולים להר לגלישה ראשונה, ריצות קלות בכחולים וירוקים סביב הכפר <span class="badge b-g">ירוק</span><span class="badge b-b">כחול</span>'],
- ['16:30','המעליות נסגרות בערך בשעה הזו. יורדים, שותים בירה ראשונה ופורקים את המזוודות.'],
+ ['16:30','המעליות נסגרות בערך בשעה הזו. יורדים בסקי עד הריזידנס דרך Plein Sud הכחולה, ואחרי 17:00 עושים צ\'ק-אין ופורקים.'],
  ['20:30','ארוחת ערב בכפר <em>טוסט ראשון</em>. לילה מוקדם כי מחר גולשים כל היום.']]},
 {n:8,w:'שישי',i:'🕯️',t:'גלישה קצרה וכניסת שבת',s:'גולשים עד אחר הצהריים וחוזרים להתכונן. הדלקת נרות ב-16:50',slots:[
  ['08:45','ארוחת בוקר ויוצאים. מורחים קרם ומתחילים.'],
@@ -593,7 +595,7 @@ const TRAINING=[
   segsEl.innerHTML=segs.length>1?segs.map((s,i)=>`<button class="chip ${i===curSeg?'on':''}" data-s="${i}">${s.time} · ${s.label}</button>`).join(''):'';
   if(!segs.length){
    info.innerHTML=curDay===9?'<div class="shn">🕯️ שבת: בלי גלישה ובלי רכבלים. המפה מציגה את הכפר. כל טיול רגלי לפי הוראות הרב.</div>':'<div class="shn">✈️ יום נסיעה: אין גלישה מתוכננת.</div>';
-   map.setView([45.2975,6.5815],15);return;
+   map.setView([45.2995,6.5800],16);return;
   }
   const s=segs[curSeg],ll=s.coords;
   L.polyline(ll,{color:'#111',weight:11,opacity:.9,lineJoin:'round'}).addTo(routeLayer);
@@ -601,11 +603,11 @@ const TRAINING=[
   let acc=0,next=250;
   for(let i=1;i<ll.length;i++){acc+=dist(ll[i-1],ll[i]);if(acc>=next){next+=350;const b=bearing(ll[i-1],ll[i]);
    L.marker(ll[i],{interactive:false,icon:L.divIcon({className:'',html:`<div class="arr" style="transform:rotate(${b}deg)">▲</div>`,iconSize:[14,14]})}).addTo(routeLayer)}}
-  L.marker(ll[0],{icon:L.divIcon({className:'',html:'<div class="pin">🏠</div>',iconSize:[26,26]})}).bindTooltip('התחלה').addTo(routeLayer);
+  L.marker(ll[0],{icon:L.divIcon({className:'',html:'<div class="pin">🏠</div>',iconSize:[26,26]})}).bindTooltip('הריזידנס').addTo(routeLayer);
   L.marker(ll[ll.length-1],{icon:L.divIcon({className:'',html:'<div class="pin">🏁</div>',iconSize:[26,26]})}).bindTooltip('סיום').addTo(routeLayer);
   map.fitBounds(L.latLngBounds(ll),{padding:[30,30]});
   const lens=s.steps.reduce((a,x)=>a+x.len,0);
-  info.innerHTML=`<div class="rtot"><span>⏱ כ-${s.min} דק׳ תנועה</span><span>⛷ ${s.ski_km} ק״מ סקי</span><span>🚠 ${s.lifts} מעליות</span><span>🕘 יציאה ${s.time}</span></div>
+  info.innerHTML=`<div class="rtot"><span>⏱ כ-${s.min} דק׳ תנועה</span><span>⛷ ${s.ski_km} ק״מ סקי</span><span>🚠 ${s.lifts} מעליות</span><span>🕘 יציאה ${s.time}</span></div><p class="mapnote" style="margin:0 0 8px">הזמן כולל הליכה של עד כ-10 דק' מהריזידנס אל תחתית המעלית הקרובה (או שאטל חינם).</p>
   <div class="rsteps">${s.steps.map((x,i)=>x.t==='lift'?
    `<div class="rs"><span class="ic">${(LT[x.type]||['🚠'])[0]}</span><b>${x.name}<br><small>${(LT[x.type]||['','מעלית'])[1]} · עולים</small></b><small>${(x.len/1000).toFixed(1)} ק״מ · ${Math.max(1,Math.round(x.min))} דק׳</small></div>`:
    `<div class="rs"><span class="dot" style="background:${COL[x.d]}"></span><b>${x.name}<br><small>פיסטה ${DN[x.d]}</small></b><small>${(x.len/1000).toFixed(1)} ק״מ</small></div>`).join('')}</div>`;
@@ -617,9 +619,10 @@ const TRAINING=[
  document.addEventListener('click',e=>{const p=e.target.closest('[data-poi]');if(p)showPoi(p.dataset.poi)});
  function init(){
   if(!window.L){setTimeout(init,300);return}
-  map=L.map('lmap',{zoomControl:true,scrollWheelZoom:false}).setView([45.29,6.58],13);
+  map=L.map('lmap',{zoomControl:true,scrollWheelZoom:false}).setView([45.3,6.58],13);
   L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)'}).addTo(map);
   routeLayer=L.layerGroup().addTo(map);poiLayer=L.layerGroup().addTo(map);
+  L.marker([45.30004,6.57844],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="pin" style="width:32px;height:32px;font-size:17px">🏨</div>',iconSize:[32,32]})}).bindPopup('<b>Les Balcons de Val Thorens</b><br>321 Rue des Balcons').addTo(map);
   Promise.all([fetch('data/trails.json').then(r=>r.json()),fetch('data/routes.json').then(r=>r.json()),fetch('data/poi.json').then(r=>r.json())]).then(([T,R,P])=>{
    ROUTES=R;POI=P;
    const order={p:0,l:1};
