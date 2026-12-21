@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:title" content="ואל טורנס 2027 – יוצאים לסקי"><meta property="og:description" content="תוכנית יומית, זמני שבת ומזג אוויר לקבוצה"><meta property="og:image" content="img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07121f"><link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <title>Val Thorens 2027 – יוצאים לסקי</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -169,7 +170,6 @@ h2{text-transform:uppercase;font-style:italic;transform:skewX(-4deg)}
 .mission b{color:#ffd000}
 .story{font-style:italic;color:var(--ice2);margin:14px 0 0}
 .mapbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.mapbox svg{width:100%;height:auto;display:block}
 .mapbox .btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .node text{fill:#fff;font-weight:800;font-size:15px}
 .node circle{fill:#07121f;stroke:#ffd000;stroke-width:3}
@@ -188,6 +188,29 @@ h2{text-transform:uppercase;font-style:italic;transform:skewX(-4deg)}
 .share{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .share a,.share button{background:#25d366;color:#06240f;border:0;border-radius:99px;padding:10px 22px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
 .share .alt{background:var(--card);color:#fff;border:1px solid var(--line)}
+
+#lmap{height:560px;border-radius:10px;overflow:hidden;margin-top:12px;border:1px solid var(--line);background:#cfe3f3}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;color:var(--mut);font-size:13px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.legend i.lf{height:0;border-top:3px dashed #333;background:none}
+.rtot{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.rtot span{background:#ffd00022;border:1px solid #ffd000;border-radius:99px;padding:3px 14px;font-weight:800;font-size:14px}
+.rsteps{display:grid;gap:6px}
+.rs{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.rs .ic{font-size:22px;min-width:28px;text-align:center}
+.rs b{flex:1}
+.rs small{color:var(--mut)}
+.rs .dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff4}
+.arr{color:#111;font-weight:900;font-size:14px;text-shadow:0 0 3px #ffd000,0 0 3px #ffd000;line-height:14px;text-align:center}
+.pin{background:#111;color:#ffd000;border:2px solid #ffd000;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-weight:900;font-size:13px}
+.poi{border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:13px;border:2px solid #fff}
+.shn{background:#ffd37a22;border:1px solid #6b5a1f;border-radius:8px;padding:12px;margin-top:10px;color:#ffd37a;font-weight:700}
+.fdcard{background:linear-gradient(120deg,#ff5a4e33,#ffd00022);border:1px solid #ff5a4e;border-radius:10px;padding:18px;margin-bottom:16px}
+.fdcard b{font-size:20px}.fdcard p{color:var(--txt);margin:6px 0 10px}
+.vn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.vn b{font-size:17px}.vn small{color:var(--mut)}.vn .chip{align-self:flex-start;margin-top:6px;font-size:13px;padding:3px 12px}
+.tcat{grid-column:1/-1;color:#ffd000;font-weight:900;margin-top:6px;letter-spacing:.1em}
+@media(max-width:600px){#lmap{height:62vh}}
 </style>
 </head>
 <body>
@@ -195,7 +218,7 @@ h2{text-transform:uppercase;font-style:italic;transform:skewX(-4deg)}
 <div class="hud"><small>ALTITUDE</small><b id="alt">2,300</b> m<i><em id="altb"></em></i></div>
 
 <nav>
-  <a href="#top">ראשי</a><a href="#plan">תוכנית יומית</a><a href="#map">מפה</a><a href="#training">אימונים</a><a href="#shabbat">זמני שבת</a><a href="#weather">מזג אוויר</a><a href="#adr">אדרנלין</a><a href="#music">פלייליסט</a><a href="#team">הקבוצה</a><a href="#pack">ציוד</a><a href="#tips">טיפים</a>
+  <a href="#top">ראשי</a><a href="#plan">תוכנית יומית</a><a href="#map">מפה</a><a href="#night">חיי לילה</a><a href="#training">אימונים</a><a href="#shabbat">זמני שבת</a><a href="#weather">מזג אוויר</a><a href="#adr">אדרנלין</a><a href="#music">פלייליסט</a><a href="#team">הקבוצה</a><a href="#pack">ציוד</a><a href="#tips">טיפים</a>
 </nav>
 
 <header class="hero" id="top">
@@ -245,11 +268,28 @@ h2{text-transform:uppercase;font-style:italic;transform:skewX(-4deg)}
 </section>
 
 <section class="wrap" id="map" style="padding-top:20px">
-  <h2><small>ROUTE MAP</small>מפת המסלולים</h2>
-  <p class="lead">בחרו יום וראו לאן הולכים. המפה סכמטית ולא מדויקת במרחקים.</p>
-  <div class="mapbox"><div class="btns" id="mapBtns"></div>
-   <svg viewBox="0 0 600 380" role="img" aria-label="מפה סכמטית של 3 העמקים"><g id="mapSvg"></g></svg>
-   <p class="mapnote" id="mapNote"></p><p class="mapnote">לניווט בפועל משתמשים במפת הפיסטות הרשמית של 3 העמקים.</p></div>
+  <h2><small>REAL ROUTE MAP</small>מפת המסלולים המדויקת</h2>
+  <p class="lead">מפת טופוגרפיה אמיתית של ואל טורנס ושלושת העמקים. בחרו יום כדי לראות את המסלול שלו, פיסטה אחרי פיסטה ורכבל אחרי רכבל.</p>
+  <div class="mapbox">
+    <div class="chips" id="mapDays"></div>
+    <div class="chips" id="mapSegs" style="margin-top:8px"></div>
+    <div id="lmap" dir="ltr" role="region" aria-label="מפת מסלולי סקי"></div>
+    <div class="legend"><span><i style="background:#16a34a"></i>ירוק</span><span><i style="background:#2563eb"></i>כחול</span><span><i style="background:#dc2626"></i>אדום</span><span><i style="background:#111"></i>שחור</span><span><i class="lf"></i>רכבל/מעלית</span><span><i style="background:#ffd000;height:6px"></i>מסלול היום</span></div>
+    <div id="routeInfo"></div>
+    <p class="mapnote">המסלולים מחושבים מנתוני OpenStreetMap (© תורמי OpenStreetMap, ODbL) ומרקע OpenTopoMap. האורכים והזמנים משוערים, ושעות הפעילות של המעליות ומצב הפיסטות משתנים מיום ליום. לפני כל יציאה בודקים מול מפת הפיסטות הרשמית ומול מצב הפתיחה בהר.</p>
+  </div>
+</section>
+
+<section class="wrap" id="night" style="padding-top:20px">
+  <h2><small>AFTER SKI &amp; NIGHTLIFE</small>La Folie Douce וחיי לילה</h2>
+  <p class="lead">אפרס-סקי על ההר, ובערב ברים ומועדונים בלב הכפר. כל המקומות מופיעים על המפה למעלה.</p>
+  <div class="fdcard">
+    <div><b>🎉 La Folie Douce Val Thorens</b>
+    <p>המסעדה והמסיבה על ההר, בראש המעלית Pionniers, כ-4 דקות מהכפר. לפי OpenStreetMap היא פתוחה בעונה בין 09:00 ל-17:00. מכוונים אליה ביום רביעי 13.1, ויורדים בריצה האחרונה בפיסטה Plein Sud.</p>
+    <button class="chip on" data-poi="fd">הראה במפה</button></div>
+  </div>
+  <div class="tips" id="nightList"></div>
+  <p class="wxnote">הרשימה לקוחה מ-OpenStreetMap ולא נבדקה. שעות הפתיחה הן לפי הנתונים שיש שם, וחלק מהמקומות בלי שעות. כשרות וסוגי המשקאות לא ידועים לי, וצריך לבדוק מול כל מקום. בערב שבת (שישי 8.1) ובשבת עד 18:00 אין יציאות, וחיי הלילה מתחילים במוצאי שבת.</p>
 </section>
 
 <section class="wrap teaser" id="teaser" style="padding-top:20px">
@@ -414,7 +454,7 @@ document.getElementById('days').innerHTML=DAYS.map((d,k)=>`
   <div class="dt"><h3>${d.t}</h3><p>${d.s}</p></div>
   <div class="ico">${d.i}</div><div class="chev">▼</div>
  </summary>
- <div class="body"><img class="dimg" src="img/d${d.n}.jpg" alt="${d.t}" loading="lazy">${d.st?`<p class="story">${d.st}</p>`:''}${d.m?`<div class="mission"><b>משימה:</b> ${d.m}</div>`:''}${d.slots.map(s=>`<div class="slot"><time>${s[0]}</time><div>${s[1]}</div></div>`).join('')}</div>
+ <div class="body"><img class="dimg" src="img/d${d.n}.jpg" alt="${d.t}" loading="lazy">${d.st?`<p class="story">${d.st}</p>`:''}${d.m?`<div class="mission"><b>משימה:</b> ${d.m}</div>`:''}<button class="chip on" style="margin-top:10px" onclick="showDayOnMap(${d.n})">🗺️ המסלול המדויק על המפה</button>${d.slots.map(s=>`<div class="slot"><time>${s[0]}</time><div>${s[1]}</div></div>`).join('')}</div>
 </details>`).join('');
 
 /* ---------- team ---------- */
@@ -533,23 +573,74 @@ const TRAINING=[
  t.innerHTML='🔥 היום, יום '+d.w+' '+n+'.1 · '+d.t+'<small>משימה: '+(d.m||'')+'</small>';
 })();
 
-/* ---------- MAP ---------- */
+/* ---------- REAL MAP ---------- */
 (function(){
- const N={sm:['Saint-Martin',90,150],lm:['Les Menuires',200,205],vt:['Val Thorens',330,275],or:['Orelle',500,325],me:['Méribel',290,100],co:['Courchevel',470,60]};
- const E=[['sm','lm'],['lm','vt'],['vt','me'],['me','co'],['vt','or'],['lm','me']];
- const R={7:['vt'],8:['vt'],10:['vt','lm','sm'],11:['vt','me','co'],12:['vt','or'],13:['vt']};
- const box=document.getElementById('mapSvg'),btns=document.getElementById('mapBtns');let cur=10;
- function draw(){
-  const r=R[cur]||[];
-  let h=E.map(e=>`<path class="edge" d="M${N[e[0]][1]},${N[e[0]][2]} L${N[e[1]][1]},${N[e[1]][2]}"/>`).join('');
-  if(r.length>1)h+=`<polyline class="route" points="${r.map(k=>N[k][1]+','+N[k][2]).join(' ')}"/>`;
-  h+=Object.entries(N).map(([k,v])=>`<g class="node ${r.includes(k)?'on':''}"><circle cx="${v[1]}" cy="${v[2]}" r="10"/><text x="${v[1]+16}" y="${v[2]+5}">${v[0]}</text></g>`).join('');
-  box.innerHTML=h;
-  document.getElementById('mapNote').textContent=cur===9?'שבת: בלי גלישה ובלי מעברים. נשארים בכפר.':(r.length>1?'מסלול היום: '+r.map(k=>N[k][0]).join(' ← '):'היום נשארים באזור ואל טורנס.');
+ const DAYSMAP=[[7,'חמישי'],[8,'שישי'],[9,'שבת'],[10,'ראשון'],[11,'שני'],[12,'שלישי'],[13,'רביעי'],[14,'חמישי']];
+ const COL={g:'#16a34a',b:'#2563eb',r:'#dc2626',k:'#111'};
+ const DN={g:'ירוק',b:'כחול',r:'אדום',k:'שחור'};
+ const LT={gondola:['🚠','גונדולה'],cable_car:['🚡','רכבל'],chair_lift:['💺','מעלית כיסא'],platter:['⛷️','מגרר'],drag_lift:['⛷️','מגרר'],mixed_lift:['💺','מעלית']};
+ const daysEl=document.getElementById('mapDays'),segsEl=document.getElementById('mapSegs'),info=document.getElementById('routeInfo');
+ let map,routeLayer,poiLayer,ROUTES={},POI=[],curDay=8,curSeg=0,poiMarks={},ready=false;
+ daysEl.innerHTML=DAYSMAP.map(d=>`<button class="chip" data-d="${d[0]}">${d[0]}.1 ${d[1]}</button>`).join('');
+ function bearing(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return (Math.atan2(y,x)/r+360)%360}
+ function dist(a,b){const R=6371000,r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,h=Math.sin(dp/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+ function render(){
+  daysEl.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.d===curDay));
+  if(!ready)return;
+  routeLayer.clearLayers();
+  const segs=ROUTES[curDay]||[];
+  if(curSeg>=segs.length)curSeg=0;
+  segsEl.innerHTML=segs.length>1?segs.map((s,i)=>`<button class="chip ${i===curSeg?'on':''}" data-s="${i}">${s.time} · ${s.label}</button>`).join(''):'';
+  if(!segs.length){
+   info.innerHTML=curDay===9?'<div class="shn">🕯️ שבת: בלי גלישה ובלי רכבלים. המפה מציגה את הכפר. כל טיול רגלי לפי הוראות הרב.</div>':'<div class="shn">✈️ יום נסיעה: אין גלישה מתוכננת.</div>';
+   map.setView([45.2975,6.5815],15);return;
+  }
+  const s=segs[curSeg],ll=s.coords;
+  L.polyline(ll,{color:'#111',weight:11,opacity:.9,lineJoin:'round'}).addTo(routeLayer);
+  L.polyline(ll,{color:'#ffd000',weight:6,opacity:1,lineJoin:'round'}).addTo(routeLayer);
+  let acc=0,next=250;
+  for(let i=1;i<ll.length;i++){acc+=dist(ll[i-1],ll[i]);if(acc>=next){next+=350;const b=bearing(ll[i-1],ll[i]);
+   L.marker(ll[i],{interactive:false,icon:L.divIcon({className:'',html:`<div class="arr" style="transform:rotate(${b}deg)">▲</div>`,iconSize:[14,14]})}).addTo(routeLayer)}}
+  L.marker(ll[0],{icon:L.divIcon({className:'',html:'<div class="pin">🏠</div>',iconSize:[26,26]})}).bindTooltip('התחלה').addTo(routeLayer);
+  L.marker(ll[ll.length-1],{icon:L.divIcon({className:'',html:'<div class="pin">🏁</div>',iconSize:[26,26]})}).bindTooltip('סיום').addTo(routeLayer);
+  map.fitBounds(L.latLngBounds(ll),{padding:[30,30]});
+  const lens=s.steps.reduce((a,x)=>a+x.len,0);
+  info.innerHTML=`<div class="rtot"><span>⏱ כ-${s.min} דק׳ תנועה</span><span>⛷ ${s.ski_km} ק״מ סקי</span><span>🚠 ${s.lifts} מעליות</span><span>🕘 יציאה ${s.time}</span></div>
+  <div class="rsteps">${s.steps.map((x,i)=>x.t==='lift'?
+   `<div class="rs"><span class="ic">${(LT[x.type]||['🚠'])[0]}</span><b>${x.name}<br><small>${(LT[x.type]||['','מעלית'])[1]} · עולים</small></b><small>${(x.len/1000).toFixed(1)} ק״מ · ${Math.max(1,Math.round(x.min))} דק׳</small></div>`:
+   `<div class="rs"><span class="dot" style="background:${COL[x.d]}"></span><b>${x.name}<br><small>פיסטה ${DN[x.d]}</small></b><small>${(x.len/1000).toFixed(1)} ק״מ</small></div>`).join('')}</div>`;
  }
- btns.innerHTML=DAYS.map(d=>`<button class="chip ${d.n===cur?'on':''}" data-n="${d.n}">${d.n}.1 ${d.w}</button>`).join('');
- btns.addEventListener('click',e=>{if(e.target.dataset.n){cur=+e.target.dataset.n;btns.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===cur));draw()}});
- draw();
+ daysEl.addEventListener('click',e=>{if(e.target.dataset.d){curDay=+e.target.dataset.d;curSeg=0;render()}});
+ segsEl.addEventListener('click',e=>{if(e.target.dataset.s!==undefined){curSeg=+e.target.dataset.s;render()}});
+ window.showDayOnMap=n=>{curDay=n;curSeg=0;render();document.getElementById('map').scrollIntoView({behavior:'smooth'})};
+ function showPoi(k){const m=poiMarks[k];if(!m)return;document.getElementById('map').scrollIntoView({behavior:'smooth'});map.setView(m.getLatLng(),17);m.openPopup()}
+ document.addEventListener('click',e=>{const p=e.target.closest('[data-poi]');if(p)showPoi(p.dataset.poi)});
+ function init(){
+  if(!window.L){setTimeout(init,300);return}
+  map=L.map('lmap',{zoomControl:true,scrollWheelZoom:false}).setView([45.29,6.58],13);
+  L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)'}).addTo(map);
+  routeLayer=L.layerGroup().addTo(map);poiLayer=L.layerGroup().addTo(map);
+  Promise.all([fetch('data/trails.json').then(r=>r.json()),fetch('data/routes.json').then(r=>r.json()),fetch('data/poi.json').then(r=>r.json())]).then(([T,R,P])=>{
+   ROUTES=R;POI=P;
+   const order={p:0,l:1};
+   T.forEach(f=>{const pts=[];for(let i=0;i<f.c.length;i+=2)pts.push([f.c[i],f.c[i+1]]);
+    if(f.k==='p')L.polyline(pts,{color:COL[f.d],weight:3,opacity:.65}).bindTooltip(f.n||'מסלול').addTo(map);
+    else L.polyline(pts,{color:'#222',weight:2,opacity:.8,dashArray:'5 5'}).bindTooltip((f.n||'')+' (מעלית)').addTo(map)});
+   const ICON={fd:['🎉','#ff5a4e'],club:['🎧','#a855f7'],pub:['🍺','#f59e0b'],bar:['🍸','#0ea5e9']};
+   P.forEach((q,i)=>{const ic=ICON[q.k];const key=q.k==='fd'?'fd':'p'+i;q.key=key;
+    const m=L.marker([q.lat,q.lon],{icon:L.divIcon({className:'',html:`<div class="poi" style="background:${ic[1]}">${ic[0]}</div>`,iconSize:[22,22]})}).bindPopup(`<b>${q.n}</b>${q.h?'<br>'+q.h:''}`).addTo(poiLayer);
+    poiMarks[key]=m});
+   renderNight();
+   ready=true;render();
+   setTimeout(()=>map.invalidateSize(),300);
+  }).catch(()=>{info.innerHTML='<div class="shn">לא הצלחנו לטעון את נתוני המפה. נסו לרענן.</div>'});
+ }
+ function renderNight(){
+  const g={club:[],pub:[],bar:[]};POI.forEach(q=>{if(g[q.k])g[q.k].push(q)});
+  const T={club:'🎧 מועדונים',pub:'🍺 פאבים',bar:'🍸 ברים'};
+  document.getElementById('nightList').innerHTML=Object.entries(g).map(([k,a])=>`<div class="tcat">${T[k]}</div>`+a.map(q=>`<div class="vn"><b>${q.n}</b><small>${q.h?'שעות לפי OSM: '+q.h:'שעות לא ידועות'}</small><button class="chip" data-poi="${q.key}">הראה במפה</button></div>`).join('')).join('');
+ }
+ init();render();
 })();
 
 /* ---------- SOUND ---------- */
