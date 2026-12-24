@@ -296,6 +296,24 @@ body.noanim *{animation:none!important;transition:none!important;scroll-behavior
 body.noanim .hero video,body.noanim .reel video{display:none}
 body.bigtext{font-size:120%}
 @media(max-width:600px){.a11y-tools .lbl{display:none}.a11y-tools button{min-width:44px;padding:8px 12px}nav{padding:6px 8px;justify-content:space-between}nav a,nav summary{padding:6px 10px;font-size:.9375rem}.a11y-tools{bottom:64px}}
+#skiboard .sbrow{display:grid;grid-template-columns:34px 1fr repeat(5,minmax(54px,auto));gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+#skiboard .sbrow.hd{background:none;border:0;color:var(--mut);font-size:13px;padding-block:0}
+#skiboard .sbrow b.km{color:var(--ice);font-size:22px;font-weight:900}
+#skiboard .sbrow:nth-child(2){border-color:#ffd000}
+#skiboard .sbchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#skiboard .sbchips button,.sbbtn{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+#skiboard .sbchips button.on{background:var(--ice);color:#06192b;border-color:var(--ice)}
+.sbbtn{margin-top:10px;font-size:14px;padding:6px 12px;color:var(--ice)}
+#sbModal{position:fixed;inset:0;z-index:100000;background:#000a;display:grid;place-items:center;padding:16px}
+#sbModal .in{background:var(--bg);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+#sbModal h3{margin:0 0 4px;font-size:26px}
+#sbModal .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+#sbModal .g div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+#sbModal .g b{display:block;font-size:22px;color:var(--ice)}#sbModal .g small{color:var(--mut)}
+#sbModal table{width:100%;border-collapse:collapse;font-size:14px}#sbModal td,#sbModal th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}#sbModal th{color:var(--mut);font-weight:600}
+#skiboard .sbn{color:var(--mut);text-align:center}
+#skiboard .sbsum{color:var(--mut);margin-top:10px;font-size:14px}
+@media(max-width:560px){#skiboard .sbrow{grid-template-columns:26px 1fr auto auto;gap:6px;font-size:14px}#skiboard .sbrow .opt{display:none}}
 </style>
 </head>
 <body>
@@ -355,6 +373,13 @@ body.bigtext{font-size:120%}
     <div class="stat"><b>~600km</b><span>מסלולים ב-3 העמקים</span></div>
     <div class="stat"><b>8</b><span>חבר'ה בלי בלמים</span></div>
   </div>
+</section>
+
+<section class="wrap" id="skiboard" style="padding-top:20px">
+  <h2><small>LEADERBOARD</small>לוח הגלישה של הקבוצה</h2>
+  <p class="lead">קילומטר גלישה של כל אחד, וכמה קילומטרים עלו ברכבלים (לא נספרים בגלישה). ב"כל הטיול" רואים גם כמה גלש כל אחד בכל יום. הנתונים מתעדכנים מהאזור האישי. <a href="me.html" style="color:var(--ice)">רוצים להופיע כאן? לאזור האישי</a></p>
+  <div id="sbDay" class="sbchips"></div>
+  <div id="sbBox" class="sbbox"></div>
 </section>
 
 <section class="wrap" id="plan" style="padding-top:20px">
@@ -538,7 +563,8 @@ window.applyPeople=function(list){
  if(!list||!list.length){teamGrid.innerHTML=crewHTML0;teamGrid.dataset.ppl='';return}
  const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  teamGrid.dataset.ppl='1';
- teamGrid.innerHTML=list.map((c,i)=>`<div class="p"><div class="av" style="background:${colors[i%colors.length]}">${i+1}</div><input class="nm" value="${e(c.n)}" readonly aria-label="שם"><input class="nk" value="${e(c.k)}" readonly placeholder="" aria-label="כינוי"><input value="${e(c.r)}" readonly aria-label="תפקיד"><input value="${e(c.q)}" readonly aria-label="סלוגן"></div>`).join('')};
+ teamGrid.innerHTML=list.map((c,i)=>`<div class="p"><div class="av" style="background:${c.p&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.p)?`url(${c.p}) center/cover`:colors[i%colors.length]}">${c.p&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.p)?'':i+1}</div><input class="nm" value="${e(c.n)}" readonly aria-label="שם"><input class="nk" value="${e(c.k)}" readonly placeholder="" aria-label="כינוי"><input value="${e(c.r)}" readonly aria-label="תפקיד"><input value="${e(c.q)}" readonly aria-label="סלוגן"><button type="button" class="sbbtn" data-pid="${e(c.id||'')}" data-n="${e(c.n)}">⛷️ כמה גלש</button></div>`).join('')};
+teamGrid.addEventListener('click',e=>{const b=e.target.closest('.sbbtn');if(b&&window.sbOpen)window.sbOpen(b.dataset.pid,b.dataset.n)});
 teamGrid.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&!teamGrid.dataset.ppl){crew[t.dataset.i][t.dataset.f]=t.value;localStorage.setItem('ski_crew',JSON.stringify(crew));window.fbSaveCrew&&window.fbSaveCrew(crew)}});
 
 /* ---------- packing ---------- */
@@ -837,6 +863,61 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   requestAnimationFrame(f)})();
 }
 </script>
+<script>
+(function(){
+ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const sel=document.getElementById('sbDay'),box=document.getElementById('sbBox');window.sbSel='all';
+ const dl=d=>{const p=d.split('-');return p[2]+'.'+p[1]};
+ const hm=ms=>ms?new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):'';
+
+ window.sbOpen=function(pid,name){
+  const data=window.sbData||[],p=data.find(x=>pid&&x.pid===pid)||data.find(x=>x.name===name),f=n=>(Math.round(n*10)/10).toFixed(1);
+  const days=p?Object.keys(p.days||{}).sort().filter(k=>p.days[k].rn):[],S=days.map(k=>p.days[k]);
+  const sm=k=>S.reduce((a,d)=>a+(d[k]||0),0),mx=S.reduce((a,d)=>d.mx!=null&&d.mx>a?d.mx:a,0);
+  let m=document.getElementById('sbModal');if(m)m.remove();
+  m=document.createElement('div');m.id='sbModal';
+  m.innerHTML=`<div class="in"><div style="display:flex;justify-content:space-between;gap:10px"><h3>⛷️ ${esc(name||(p&&p.name)||'')}</h3><button type="button" class="sbbtn" id="sbX" style="margin:0;height:36px">✕ סגור</button></div>`+
+   (days.length?`<div class="g"><div><b>${f(sm('rk'))}</b><small>ק"מ גלישה</small></div><div><b>${f(sm('lk'))}</b><small>ק"מ ברכבלים</small></div><div><b>${sm('rn')}</b><small>ירידות</small></div><div><b>${Math.round(sm('v')).toLocaleString('he-IL')} מ׳</b><small>ירידה אנכית</small></div><div><b>${mx||'-'}</b><small>מקס׳ קמ"ש</small></div><div><b>${f(sm('rk')/days.length)}</b><small>ממוצע ק"מ ליום</small></div></div>
+   <table><tr><th>יום</th><th>ק"מ גלישה</th><th>ק"מ רכבלים</th><th>ירידות</th><th>שעות</th><th>קמ"ש מקס׳/ממוצע</th></tr>`+days.map(k=>{const d=p.days[k];return `<tr><td dir="ltr">${dl(k)}</td><td><b>${f(d.rk||0)}</b></td><td>${f(d.lk||0)}</td><td>${d.rn||0}</td><td dir="ltr">${d.f?hm(d.f)+'–'+hm(d.l):'-'}</td><td>${d.mx!=null?d.mx:'-'} / ${d.av!=null?d.av:'-'}</td></tr>`}).join('')+`</table><p class="sbsum">רכבלים לא נספרים בק"מ הגלישה.</p>`:'<p class="lead" style="margin:12px 0 0">עוד אין נתוני גלישה למשתתף הזה.</p>')+`</div>`;
+  document.body.appendChild(m);
+  m.onclick=e=>{if(e.target===m||e.target.id==='sbX')m.remove()};
+ };
+ window.sbRender=function(){
+  const data=window.sbData||[],days=[...new Set(data.flatMap(p=>Object.keys(p.days||{})))].sort();
+  if(window.sbSel!=='all'&&!days.includes(window.sbSel))window.sbSel='all';
+  const v=window.sbSel;
+  sel.innerHTML=['all'].concat(days).map(d=>`<button type="button" class="${d===v?'on':''}" data-d="${d}">${d==='all'?'כל הטיול':dl(d)}</button>`).join('');
+  const rows=data.map(p=>{
+   const ds=v==='all'?Object.values(p.days||{}):(p.days&&p.days[v]?[p.days[v]]:[]);
+   const o={pid:p.pid||'',n:p.name||'',km:0,lk:0,ln:0,rn:0,v:0,mx:null,f:null,l:null,by:[]};
+   Object.keys(p.days||{}).sort().forEach(k=>{if(v==='all'&&p.days[k].rn)o.by.push([k,p.days[k].rk||0])});
+   ds.forEach(d=>{o.km+=d.rk||0;o.lk+=d.lk||0;o.ln+=d.ln||0;o.rn+=d.rn||0;o.v+=d.v||0;if(d.mx!=null&&(o.mx==null||d.mx>o.mx))o.mx=d.mx;if(d.f&&(o.f==null||d.f<o.f))o.f=d.f;if(d.l&&(o.l==null||d.l>o.l))o.l=d.l});
+   return o}).filter(o=>o.rn>0).sort((a,b)=>b.km-a.km);
+  if(!rows.length){box.innerHTML='<p class="lead" style="margin:0">עוד אין נתוני גלישה. הם יופיעו כאן כשיתחילו לרשום באזור האישי. <a href="?demo=1#skiboard" style="color:var(--ice)">הצג נתוני דמו</a></p>';return}
+  const f=n=>(Math.round(n*10)/10).toFixed(1),tot=rows.reduce((a,o)=>a+o.km,0);
+  box.innerHTML=`<div class="sbrow hd"><span></span><span>גולש</span><span>ק"מ גלישה</span><span>ק"מ ברכבלים</span><span class="opt">ירידות</span><span class="opt">ירידה אנכית</span><span class="opt">מקס׳ קמ"ש</span></div>`+
+   rows.map((o,i)=>`<div class="sbrow" data-pid="${esc(o.pid)}" data-n="${esc(o.n)}" style="cursor:pointer"><span class="sbn">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><span><b>${esc(o.n)}</b>${v!=='all'&&o.f?`<br><small style="color:var(--mut)">${hm(o.f)}–${hm(o.l)}</small>`:''}${v==='all'&&o.by.length?`<br><small style="color:var(--mut)">${o.by.map(x=>`<span dir="ltr" style="display:inline-block">${dl(x[0])}: ${f(x[1])}</span>`).join(' · ')}</small>`:''}</span><b class="km">${f(o.km)}</b><span style="color:var(--mut)">${f(o.lk)}</span><span class="opt">${o.rn}</span><span class="opt">${o.v?o.v.toLocaleString('he-IL')+' מ׳':'-'}</span><span class="opt">${o.mx!=null?o.mx:'-'}</span></div>`).join('')+
+   `<div class="sbsum">סך הקבוצה: <b style="color:var(--ice)">${f(tot)}</b> ק"מ גלישה, ו-<b>${f(rows.reduce((a,o)=>a+o.lk,0))}</b> ק"מ ברכבלים. הרכבלים לא נספרים בגלישה.</div>`;
+ };
+ box.onclick=e=>{const r=e.target.closest('.sbrow[data-pid]');if(r)window.sbOpen(r.dataset.pid,r.dataset.n)};
+ sel.onclick=e=>{const b=e.target.closest('button');if(!b)return;window.sbSel=b.dataset.d;window.sbRender()};
+
+ // תצוגה מקדימה עם נתוני דמו: index.html?demo=1 (לא נכתב כלום ל-Firebase)
+ if(/[?&]demo\b/.test(location.search)){
+  const T=(d,h,m)=>Date.parse(`2027-01-${d}T${h}:${m}:00`);
+  // נתוני דמו לפי השמות האמיתיים שהוגדרו באדמין (people). אם אין שמות עדיין, שמות לדוגמה.
+  const FB=['אורי','דניאל','איתי','נועם','יובל'];
+  const gen=people=>people.map(pp=>{const name=pp.n||pp;
+   let s=0;for(const ch of name)s=(s*31+ch.charCodeAt(0))>>>0;
+   const r=n=>{s=(s*1664525+1013904223)>>>0;return s/4294967296*n};
+   const days={};
+   ['08','09','10'].forEach(d=>{if(r(1)<.12)return;const rn=Math.round(9+r(11)),rk=Math.round((rn*(2.2+r(.9)))*10)/10,f=[String(8+Math.floor(r(2))).padStart(2,'0'),String(Math.floor(r(60))).padStart(2,'0')],l=[String(15+Math.floor(r(2))).padStart(2,'0'),String(Math.floor(r(60))).padStart(2,'0')];
+    days['2027-01-'+d]={rk,rn,v:Math.round(rk*165),mx:Math.round(62+r(36)),av:Math.round(27+r(14)),f:T(d,f[0],f[1]),l:T(d,l[0],l[1]),lk:rk*.8,ln:rn}});
+   return{name,pid:pp.id||'',days}});
+  Object.defineProperty(window,'sbData',{get(){return gen(window.sbNames&&window.sbNames.length?window.sbNames:FB)},set(){}});window.sbRender();
+ }
+})();
+</script>
 <script type="module">
 /* Firebase Firestore: שירים וקבוצה משותפים לכולם. אם החיבור נכשל האתר ממשיך לעבוד מקומית. */
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -846,8 +927,9 @@ try{
  window.fbAddSong=t=>addDoc(collection(db,'songs'),{t,ts:serverTimestamp()}).catch(()=>{});
  onSnapshot(query(collection(db,'songs'),orderBy('ts')),s=>{window.sharedSongs=s.docs.map(d=>d.data().t);plRender()},()=>{window.fbAddSong=null;window.sharedSongs=null});
  onSnapshot(collection(db,'plan'),s=>{const p={};s.forEach(d=>{p[d.id]=d.data()});window.applyPlan&&window.applyPlan(p)},()=>{});
- onSnapshot(collection(db,'people'),s=>{window.applyPeople&&window.applyPeople(s.docs.map(d=>d.data()).sort((a,b)=>(a.ord||0)-(b.ord||0)))},()=>{});
+ onSnapshot(collection(db,'people'),s=>{const l=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.ord||0)-(b.ord||0));window.sbNames=l.filter(p=>p.n);window.applyPeople&&window.applyPeople(l);window.sbRender&&window.sbRender()},()=>{});
  onSnapshot(doc(db,'trip','pack'),s=>{window.applyPack&&window.applyPack(s.data())},()=>{});
+ onSnapshot(collection(db,'skipub'),s=>{window.sbData=s.docs.map(d=>d.data());window.sbRender&&window.sbRender()},()=>{});
  onSnapshot(collection(db,'routes'),s=>{const p={};s.forEach(d=>{p[d.id]=d.data()});window.applyRoutes&&window.applyRoutes(p)},()=>{});
  let t;window.fbSaveCrew=c=>{clearTimeout(t);t=setTimeout(()=>setDoc(doc(db,'trip','crew'),{list:c}).catch(()=>{}),600)};
  onSnapshot(doc(db,'trip','crew'),s=>{

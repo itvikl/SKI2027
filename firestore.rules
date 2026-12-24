@@ -4,6 +4,8 @@ service cloud.firestore {
     function verified() { return request.auth != null && request.auth.token.email != null; }
     function em() { return request.auth.token.email.lower(); }
     function isAdmin() { return verified() && em() == 'vitol1994ivk@gmail.com'; }
+    function invitedS() { return request.auth != null && request.auth.token.email != null
+      && exists(/databases/$(database)/documents/invites/$(em())); }
     function isEditor() {
       return isAdmin() || (verified()
         && exists(/databases/$(database)/documents/users/$(em()))
@@ -38,7 +40,8 @@ service cloud.firestore {
     match /people/{id} {
       allow read: if true;
       allow create, update: if isEditor()
-        && request.resource.data.keys().hasOnly(['n','k','r','q','ord']);
+        && request.resource.data.keys().hasOnly(['n','k','r','q','p','ord'])
+        && (!('p' in request.resource.data) || request.resource.data.p.size() < 60000);
       allow delete: if isEditor();
     }
     // רשימת הציוד המשותפת
@@ -60,15 +63,13 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/invites/$(em())); }
       allow read: if isEditor() || (invited() && request.auth.uid == uid);
       allow create, update: if invited() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','pid','email','done','extra'])
+        && request.resource.data.keys().hasOnly(['name','pid','email','done','extra','prof'])
         && request.resource.data.email.lower() == em()
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.extra.size() <= 60;
     }
     // יומן גלישה אישי: רק המשתמש עצמו (מוזמן) במסמך שלו. עורכים קוראים
     match /ski/{uid} {
-      function invitedS() { return request.auth != null && request.auth.token.email != null
-        && exists(/databases/$(database)/documents/invites/$(em())); }
       allow read: if isEditor() || (invitedS() && request.auth.uid == uid);
       allow create, update: if invitedS() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name','pid','email','days'])
@@ -76,6 +77,77 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.days is map && request.resource.data.days.size() <= 40;
     }
+    // סיכום גלישה ציבורי (בלי אימייל) להצגה במסך הראשי: כולם קוראים, כל משתתף כותב רק את שלו
+    match /skipub/{uid} {
+      allow read: if true;
+      allow create, update: if invitedS() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','pid','days'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.days is map && request.resource.data.days.size() <= 40;
+    }
+    // הודעת קבוצה מהאדמין (מוצגת כסרגל בראש האתר): כולם קוראים, רק עורכים כותבים
+    match /trip/notice {
+      allow read: if true;
+      allow write: if isEditor() && request.resource.data.keys().hasOnly(['t','ts','id'])
+        && request.resource.data.t is string && request.resource.data.t.size() <= 200;
+    }
+    // מיקום חי: רק מוזמנים קוראים, וכל אחד כותב רק את המסמך של עצמו
+    match /loc/{uid} {
+      allow read: if isEditor() || invitedS();
+      allow create, update: if invitedS() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['pid','name','lat','lon','alt','acc','ts','sos'])
+        && request.resource.data.lat is number && request.resource.data.lon is number
+        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lon >= -180 && request.resource.data.lon <= 180
+        && request.resource.data.ts is number
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow delete: if invitedS() && request.auth.uid == uid;
+    }
+    // הוצאות משותפות: מוזמנים קוראים ומוסיפים. מוחקים רק את שלך (או עורך)
+    match /expenses/{id} {
+      allow read: if isEditor() || invitedS();
+      allow create: if invitedS() && request.resource.data.keys().hasOnly(['uid','by','amt','t','w','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.by is string && request.resource.data.by.size() <= 40
+        && request.resource.data.amt is number && request.resource.data.amt > 0 && request.resource.data.amt <= 100000
+        && request.resource.data.t is string && request.resource.data.t.size() <= 60
+        && request.resource.data.w is list && request.resource.data.w.size() >= 1 && request.resource.data.w.size() <= 12
+        && request.resource.data.ts is number;
+      allow delete: if isEditor() || (invitedS() && resource.data.uid == request.auth.uid);
+    }
+    // הצבעות: מוזמנים פותחים וקוראים. סוגרים ומוחקים רק יוצר ההצבעה או עורך
+    match /polls/{id} {
+      allow read: if isEditor() || invitedS();
+      allow create: if invitedS() && request.resource.data.keys().hasOnly(['uid','by','q','opts','ts','closed'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.q is string && request.resource.data.q.size() > 0 && request.resource.data.q.size() <= 120
+        && request.resource.data.opts is list && request.resource.data.opts.size() >= 2 && request.resource.data.opts.size() <= 8
+        && request.resource.data.ts is number && request.resource.data.closed == false;
+      allow update: if (isEditor() || (invitedS() && resource.data.uid == request.auth.uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed']);
+      allow delete: if isEditor() || (invitedS() && resource.data.uid == request.auth.uid);
+    }
+    // הקולות: מסמך אחד לכל משתמש, רק הוא כותב אותו
+    match /myvotes/{uid} {
+      allow read: if isEditor() || invitedS();
+      allow create, update: if invitedS() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','name','v'])
+        && request.resource.data.uid == uid
+        && request.resource.data.v is map && request.resource.data.v.size() <= 60;
+      allow delete: if invitedS() && request.auth.uid == uid;
+    }
+    // תמונות משותפות (מכווצות ושמורות ישירות במסמך): רק מוזמנים
+    match /photos/{id} {
+      allow read: if isEditor() || invitedS();
+      allow create: if invitedS() && request.resource.data.keys().hasOnly(['uid','name','d','c','ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.d is string && request.resource.data.d.size() > 100 && request.resource.data.d.size() <= 450000
+        && request.resource.data.d.matches('^data:image/jpeg;base64,.*')
+        && request.resource.data.c is string && request.resource.data.c.size() <= 100
+        && request.resource.data.ts is number;
+      allow delete: if isEditor() || (invitedS() && resource.data.uid == request.auth.uid);
+    }
+
     // רשימת העורכים: רק האדמין מנהל, וכל משתמש רואה את הרשומה של עצמו
     match /users/{email} {
       allow read: if isAdmin() || (verified() && email == em());

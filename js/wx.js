@@ -1,0 +1,47 @@
+/* מזג אוויר משותף (Open-Meteo) + עזרים לתאריכי הטיול. נטען כסקריפט רגיל ומחשוף window.WX */
+window.WX=(function(){
+ const URL_='https://api.open-meteo.com/v1/forecast?latitude=45.298&longitude=6.581&elevation=2300&timezone=Europe%2FParis&forecast_days=16'
+  +'&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max&hourly=snow_depth';
+ let P=null,DATA=null;
+ const CODES={0:['☀️','בהיר'],1:['🌤️','בהיר ברובו'],2:['⛅','מעונן חלקית'],3:['☁️','מעונן'],45:['🌫️','ערפל'],48:['🌫️','ערפל'],
+  51:['🌦️','טפטוף'],53:['🌦️','טפטוף'],55:['🌦️','טפטוף'],61:['🌧️','גשם'],63:['🌧️','גשם'],65:['🌧️','גשם חזק'],
+  71:['🌨️','שלג קל'],73:['🌨️','שלג'],75:['❄️','שלג כבד'],77:['🌨️','גרגירי שלג'],80:['🌦️','ממטרים'],81:['🌧️','ממטרים'],82:['🌧️','ממטרים חזקים'],
+  85:['🌨️','ממטרי שלג'],86:['❄️','ממטרי שלג כבדים'],95:['⛈️','סופת רעמים'],96:['⛈️','סופת רעמים'],99:['⛈️','סופת רעמים']};
+ const parisDate=(d)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(d||new Date()); // YYYY-MM-DD
+ /* מספר יום הטיול (7..14) לפי השעון של פריז, או null מחוץ לטיול */
+ function tripDay(d){const m=parisDate(d).match(/^2027-01-(\d\d)$/);const n=m?+m[1]:null;return n>=7&&n<=14?n:null}
+ /* לפני / במהלך / אחרי */
+ function phase(d){const t=parisDate(d);return t<'2027-01-07'?'before':t>'2027-01-14'?'after':'during'}
+ /* חלון שבת (הדלקת נרות 8.1 ועד הבדלה 9.1) באותו חישוב כמו בסאונד באתר */
+ function isShabbat(ms){const t=ms||Date.now();return t>=Date.parse('2027-01-08T15:50:00Z')&&t<=Date.parse('2027-01-09T17:00:00Z')}
+ function load(){
+  if(P)return P;
+  P=fetch(URL_).then(r=>{if(!r.ok)throw new Error('wx');return r.json()}).then(j=>{
+   const d=j.daily,h=j.hourly||{},out={};
+   d.time.forEach((t,i)=>{
+    // עומק שלג משוער בצהריים (מטרים -> ס"מ)
+    let sd=null;if(h.time&&h.snow_depth){const k=h.time.indexOf(t+'T12:00');if(k>=0&&h.snow_depth[k]!=null)sd=Math.round(h.snow_depth[k]*100)}
+    out[t]={date:t,code:d.weather_code[i],max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],snow:d.snowfall_sum[i],wind:d.wind_speed_10m_max[i],gust:d.wind_gusts_10m_max[i],depth:sd}});
+   DATA=out;return out}).catch(e=>{P=null;throw e});
+  return P;
+ }
+ const info=c=>CODES[c]||['❔','—'];
+ /* המלצות לפי תחזית יום אחד, ואם ידוע, לפי תוכנית היום (n = 7..14) */
+ function advice(w,n){
+  if(!w)return null;
+  const tips=[];let bad=0,good=0;
+  if(w.gust>=70||w.wind>=50){tips.push('רוח חזקה ('+Math.round(w.gust||w.wind)+' קמ״ש בנשיפות): מעליות גבוהות ורכבלי הקרחון עלולים להיסגר. כדאי תוכנית חלופית בעמק מוגן');bad+=2}
+  else if(w.gust>=45||w.wind>=35){tips.push('רוח בינונית: בגבהים זה מרגיש קר יותר. מסכת פנים וצווארון');bad++}
+  if(w.min<=-15){tips.push('קר מאוד ('+Math.round(w.min)+'°): חימום לידיים, מסכת פנים ושכבה תרמית נוספת');bad++}
+  if(w.snow>=15){tips.push('שלג כבד ('+w.snow.toFixed(0)+' ס״מ): סיכון מפולות גבוה, נשארים על המסלולים ובודקים את דוח המפולות');bad++}
+  else if(w.snow>=5){tips.push('שלג טרי ('+w.snow.toFixed(0)+' ס״מ): תנאים מצוינים לגלישה, וכדאי לצאת מוקדם לפני שהמסלולים נכבשים');good++}
+  if([61,63,65,80,81,82,51,53,55].includes(w.code)){tips.push('גשם: בגדים עמידים למים וכפפות רזרבה');bad++}
+  if([0,1].includes(w.code)){tips.push('שמש: קרם הגנה ומשקפי שמש, גם כשקר');good++}
+  if([45,48].includes(w.code)){tips.push('ערפל: ראות נמוכה, גולשים בקבוצה ולא מתפזרים');bad++}
+  if(n===12&&(w.gust>=60||w.wind>=45))tips.push('יום הקרחון (Péclet/Orelle) תלוי ברוח. אם הרכבלים סגורים, מעבירים אותו ליום אחר או גולשים ב-Les Menuires');
+  if(n===11&&w.code>=45&&w.code<=48)tips.push('יום מריבל וקורשוול דורש ראות. בערפל כדאי להישאר בעמק של ואל טורנס');
+  const rate=bad>=2?'rough':good>=1&&bad===0?'great':'ok';
+  return{rate,label:rate==='great'?'תנאים מצוינים':rate==='rough'?'תנאים קשים':'תנאים סבירים',tips};
+ }
+ return{load,info,advice,parisDate,tripDay,phase,isShabbat,get data(){return DATA}};
+})();

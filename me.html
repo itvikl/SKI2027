@@ -212,7 +212,9 @@ function drawSki(){
 }
 function saveSki(){
  window.__sbusy=true;clearTimeout(window.__st);
- window.__st=setTimeout(async()=>{try{await setDoc(doc(db,'ski',pid),{name:uname,pid:upid,email:uemail,days:ski});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__sbusy=false},400);
+ window.__st=setTimeout(async()=>{try{await setDoc(doc(db,'ski',pid),{name:uname,pid:upid,email:uemail,days:ski});
+  const pub={};Object.keys(ski).forEach(k=>{if(!ski[k].length)return;const q=sum(ski[k]);pub[k]={rk:Math.round(q.rk*10)/10,rn:q.rn,v:Math.round(q.vert),mx:q.mx==null?null:Math.round(q.mx),av:q.av==null?null:Math.round(q.av),f:q.first,l:q.last,lk:Math.round(q.lk*10)/10,ln:q.ln}});
+  await setDoc(doc(db,'skipub',pid),{name:uname,pid:upid,days:pub});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__sbusy=false},400);
 }
 const setT=t=>{stype=t;$('tRun').classList.toggle('on',t==='run');$('tLift').classList.toggle('on',t==='lift')};
 $('tRun').onclick=()=>setT('run');$('tLift').onclick=()=>setT('lift');
