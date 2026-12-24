@@ -17,6 +17,7 @@ h1{margin:0 0 4px;font-size:26px}h2{margin:0 0 10px;font-size:19px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 input[type=email],input[type=password],input[type=text]{width:100%;background:#09182a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px 12px;font:inherit}
 button{background:var(--y);color:#111;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer}
+a.go{background:var(--y);color:#111;font-weight:800;text-decoration:none;border-radius:8px;padding:8px 16px}
 button.alt{background:#1b3553;color:var(--txt);font-weight:700}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .msg{padding:10px 14px;border-radius:8px;margin:10px 0;background:#12304d}.msg.err{background:#4a1a1a}.msg.ok{background:#12402a}
@@ -33,7 +34,7 @@ button.alt{background:#1b3553;color:var(--txt);font-weight:700}
 </style>
 </head>
 <body>
-<header><b>🏔️ האזור האישי · ואל טורנס 2027</b><div class="row"><span id="who" class="mut"></span><a href="index.html">לאתר</a><button class="alt hide" id="out">התנתקות</button></div></header>
+<header><b>🏔️ האזור האישי · ואל טורנס 2027</b><div class="row"><span id="who" class="mut"></span><a href="index.html" class="go">🏔️ כניסה לאתר</a><button class="alt hide" id="out">התנתקות</button></div></header>
 <main>
 
 <section id="auth" class="card" style="max-width:440px;margin:30px auto">
@@ -42,6 +43,7 @@ button.alt{background:#1b3553;color:var(--txt);font-weight:700}
  <label>סיסמה (לפחות 6 תווים)</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
  <div class="row" style="margin-top:14px"><button id="login">כניסה</button><button class="alt" id="reg">הרשמה ראשונה</button><button class="alt" id="forgot">שכחתי סיסמה</button></div>
  <div id="amsg"></div>
+ <p style="margin:14px 0 0"><a class="go" href="index.html" style="display:inline-block">🏔️ כניסה לאתר בלי להתחבר</a></p>
  <p class="mut" style="font-size:13px">בפעם הראשונה: לוחצים "הרשמה ראשונה" עם האימייל שמסרת לאדמין, ובוחרים סיסמה.</p>
 </section>
 
@@ -64,6 +66,7 @@ button.alt{background:#1b3553;color:var(--txt);font-weight:700}
   <form id="xform" class="row" style="margin-top:10px"><input id="xin" type="text" placeholder="למשל: תרמיל קטן, נעלי הליכה..." maxlength="60" style="flex:1;min-width:200px"><button>הוסף</button></form>
  </div>
  <div id="smsg"></div>
+ <p style="text-align:center"><a class="go" href="index.html" style="display:inline-block;font-size:18px;padding:12px 28px">🏔️ כניסה לאתר</a></p>
 </section>
 </main>
 
