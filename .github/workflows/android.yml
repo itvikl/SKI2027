@@ -22,14 +22,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # The runner image already has the Android SDK; accept its licences so Gradle can fetch missing platforms.
+      - name: Accept Android licences
+        run: yes | $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager --licenses > /dev/null || true
       - run: npm ci
       # The app loads the live site (see capacitor.config.json), dist is only the placeholder web dir.
       - run: npm run build
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: app/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: ski2027-debug-apk
