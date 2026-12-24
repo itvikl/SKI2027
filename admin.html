@@ -58,7 +58,7 @@ small.mut{color:var(--mut)}
  <label>סיסמה (לפחות 6 תווים)</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
  <div class="row" style="margin-top:14px"><button id="login">כניסה</button><button class="alt" id="reg">הרשמה ראשונה</button><button class="alt" id="forgot">שכחתי סיסמה</button></div>
  <div id="amsg"></div>
- <p><small class="mut">הרשמה ראשונה: מי שהאדמין הוסיף לרשימה נרשם כאן עם אותו אימייל, מאמת את המייל שיקבל, ואז נכנס.</small></p>
+ <p><small class="mut">הרשמה ראשונה: מי שהאדמין הוסיף לרשימה נרשם כאן עם אותו אימייל וסיסמה לבחירתו, ונכנס מיד.</small></p>
 </section>
 
 <section id="verify" class="card hide" style="max-width:520px;margin:30px auto">
@@ -132,7 +132,7 @@ const eText=e=>ERR[e.code]||ERR[(e.code||'').replace('firestore/','')]||('שגי
 /* ---------- auth ---------- */
 const creds=()=>[$('em').value.trim(),$('pw').value];
 $('login').onclick=async()=>{try{msg('amsg','');await signInWithEmailAndPassword(auth,...creds())}catch(e){msg('amsg',eText(e),'err')}};
-$('reg').onclick=async()=>{try{msg('amsg','');const c=await createUserWithEmailAndPassword(auth,...creds());await sendEmailVerification(c.user)}catch(e){msg('amsg',eText(e),'err')}};
+$('reg').onclick=async()=>{try{msg('amsg','');await createUserWithEmailAndPassword(auth,...creds())}catch(e){msg('amsg',eText(e),'err')}};
 $('forgot').onclick=async()=>{const m=$('em').value.trim();if(!m)return msg('amsg','כתוב קודם את האימייל','err');try{await sendPasswordResetEmail(auth,m);msg('amsg','נשלח מייל לאיפוס סיסמה','ok')}catch(e){msg('amsg',eText(e),'err')}};
 $('out').onclick=()=>signOut(auth);
 $('vsend').onclick=async()=>{try{await sendEmailVerification(auth.currentUser);msg('vmsg','נשלח שוב','ok')}catch(e){msg('vmsg',eText(e),'err')}};
@@ -141,7 +141,6 @@ const show=id=>['auth','verify','noaccess','app'].forEach(x=>$(x).classList.togg
 let isAdmin=false,started=false;
 onAuthStateChanged(auth,u=>{$('who').textContent=u?u.email:'';$('out').classList.toggle('hide',!u);if(!u){show('auth');return}boot(u)});
 async function boot(u){
- if(!u.emailVerified){show('verify');return}
  await u.getIdToken(true);
  isAdmin=false;
  try{await getDocs(collection(db,'users'));isAdmin=true}catch(e){}
@@ -262,7 +261,7 @@ function initUsers(){
  onSnapshot(collection(db,'users'),s=>{
   $('utab').innerHTML='<tr><th>אימייל</th><th>תפקיד</th><th></th></tr>'+s.docs.map(d=>`<tr><td dir="ltr">${esc(d.id)}</td><td>${esc(d.data().role)}</td><td><button class="alt red" data-e="${esc(d.id)}">הסר</button></td></tr>`).join('')});
  $('uadd').onclick=async()=>{const m=$('uem').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m))return msg('umsg','אימייל לא תקין','err');
-  try{await setDoc(doc(db,'users',m),{email:m,role:'editor',ts:serverTimestamp()});$('uem').value='';msg('umsg','נוסף. הוא נרשם בדף הזה עם אותו אימייל ומאמת אותו.','ok')}catch(e){msg('umsg',eText(e),'err')}};
+  try{await setDoc(doc(db,'users',m),{email:m,role:'editor',ts:serverTimestamp()});$('uem').value='';msg('umsg','נוסף. הוא נרשם בדף הזה עם אותו אימייל ובוחר סיסמה.','ok')}catch(e){msg('umsg',eText(e),'err')}};
  $('utab').onclick=async e=>{const m=e.target.dataset.e;if(m&&confirm('להסיר את '+m+'?')){try{await deleteDoc(doc(db,'users',m))}catch(x){msg('umsg',eText(x),'err')}}};
 }
 </script>
