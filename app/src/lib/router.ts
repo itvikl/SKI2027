@@ -4,6 +4,8 @@ export interface Graph {
   n: [number, number][] // node [lat, lon]
   e: [number, number, number, number][] // edge [from, to, cost*10 (s), feature index or -1]
   f: [number, string | number, string, number?, number?][] // feature [kind 0 lift|1 piste, type|difficulty, name]
+  /** Graph node of each lodging, by key. */
+  base: Record<string, number>
 }
 
 export type Difficulty = 'g' | 'b' | 'r' | 'k'
@@ -144,6 +146,13 @@ export class Router {
     const r = await fetch(url)
     if (!r.ok) throw new Error('graph')
     return new Router((await r.json()) as Graph)
+  }
+
+  /** Named lifts with the graph node of their top station. */
+  lifts(): {i: number; type: string; name: string; top: number}[] {
+    return this.G.f
+      .map((f, i) => ({i, kind: f[0], type: String(f[1]), name: f[2], top: f[4] ?? -1}))
+      .filter((f) => f.kind === 0 && f.name && f.name !== '?')
   }
 
   /** Nearest graph node within maxM metres, or -1. */
