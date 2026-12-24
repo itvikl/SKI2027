@@ -1,6 +1,6 @@
 import {getApps, initializeApp} from 'firebase/app'
 import {getAuth} from 'firebase/auth'
-import {getFirestore} from 'firebase/firestore'
+import {initializeFirestore, persistentLocalCache, persistentMultipleTabManager} from 'firebase/firestore'
 
 // Public web config (not a secret): access is enforced by firestore.rules.
 const config = {
@@ -13,5 +13,7 @@ const config = {
 }
 
 const app = getApps()[0] ?? initializeApp(config)
-export const db = getFirestore(app)
+// Data is cached on the device, so the app opens and shows the last known plan, people and
+// messages without reception, and writes made offline are sent when the connection returns.
+export const db = initializeFirestore(app, {localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()})})
 export const auth = getAuth(app)

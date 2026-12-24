@@ -7,6 +7,7 @@ import {db} from '../../lib/firebase'
 import {bearing as brg, hav} from '../../lib/geo'
 import {COL, DAYSMAP, DN, ICON, LT, parseOverrides, type RoutesByDay, type Trail, type Venue} from './data'
 import Friends from './Friends'
+import OfflineMap from './OfflineMap'
 import './map.css'
 
 const divIcon = (html: string, size: number) => L.divIcon({className: '', html, iconSize: [size, size]})
@@ -164,6 +165,7 @@ export default function MapPage() {
         <Friends map={mapObj} host={host} />
         <div ref={el} id="lmap" dir="ltr" role="region" aria-label="מפת מסלולי סקי" />
         <div ref={setHost} />
+        <OfflineMap />
         <div className="legend">
           {(['g', 'b', 'r', 'k'] as const).map((d) => <span key={d}><i style={{background: COL[d]}} />{DN[d]}</span>)}
           <span><i className="lf" />רכבל/מעלית</span>
