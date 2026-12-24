@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // שירים משותפים לפלייליסט: כולם קוראים, אפשר להוסיף שיר (עד 100 תווים), בלי עריכה ומחיקה
+    match /songs/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['t','ts'])
+        && request.resource.data.t is string
+        && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 100;
+    }
+    // פרטי הקבוצה (שמות, כינויים, תפקידים)
+    match /trip/crew {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasOnly(['list'])
+        && request.resource.data.list is list
+        && request.resource.data.list.size() <= 8;
+    }
+  }
+}
