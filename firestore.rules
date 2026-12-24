@@ -41,6 +41,28 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['n','k','r','q','ord']);
       allow delete: if isEditor();
     }
+    // רשימת הציוד המשותפת
+    match /trip/pack {
+      allow read: if true;
+      allow create, update: if isEditor() && request.resource.data.keys().hasOnly(['cats']);
+      allow delete: if isEditor();
+    }
+    // קישור בין אימייל של משתמש למשתתף
+    match /links/{email} {
+      allow read: if isEditor() || (verified() && email == em());
+      allow create, update: if isEditor() && request.resource.data.keys().hasOnly(['pid']);
+      allow delete: if isEditor();
+    }
+    // סימוני הציוד האישיים של כל משתתף
+    match /checks/{pid} {
+      function mine() {
+        return verified() && exists(/databases/$(database)/documents/links/$(em()))
+          && get(/databases/$(database)/documents/links/$(em())).data.pid == pid;
+      }
+      allow read: if isEditor() || mine();
+      allow write: if mine() && request.resource.data.keys().hasOnly(['done','extra'])
+        && request.resource.data.extra.size() <= 60;
+    }
     // רשימת העורכים: רק האדמין מנהל, וכל משתמש רואה את הרשומה של עצמו
     match /users/{email} {
       allow read: if isAdmin() || (verified() && email == em());

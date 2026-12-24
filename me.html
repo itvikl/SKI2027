@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>האזור האישי · ואל טורנס 2027</title>
+<style>
+:root{--bg:#07121f;--card:#0f2237;--line:#1f3a57;--txt:#e8f1fb;--mut:#8fa9c4;--y:#ffd000;--ok:#35c27a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#14355a,var(--bg));color:var(--txt);font-family:system-ui,"Segoe UI",Arial,sans-serif;line-height:1.5;min-height:100vh}
+a{color:var(--y)}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:#0b1a2bcc;border-bottom:1px solid var(--line);flex-wrap:wrap}
+main{max-width:860px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h1{margin:0 0 4px;font-size:26px}h2{margin:0 0 10px;font-size:19px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=email],input[type=password],input[type=text]{width:100%;background:#09182a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px 12px;font:inherit}
+button{background:var(--y);color:#111;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer}
+button.alt{background:#1b3553;color:var(--txt);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msg{padding:10px 14px;border-radius:8px;margin:10px 0;background:#12304d}.msg.err{background:#4a1a1a}.msg.ok{background:#12402a}
+.hide{display:none!important}
+.bar{height:12px;border-radius:99px;background:#09182a;border:1px solid var(--line);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--y),var(--ok));transition:width .4s}
+.grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.box label{display:flex;gap:10px;align-items:center;padding:6px 0;margin:0;font-size:16px;color:var(--txt);cursor:pointer}
+.box input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
+.box label.done span{opacity:.55;text-decoration:line-through}
+.box h3{margin:0 0 6px;font-size:17px}
+.mut{color:var(--mut)}
+.x{margin-inline-start:auto;background:none;color:#ff8d84;padding:0 6px}
+</style>
+</head>
+<body>
+<header><b>🏔️ האזור האישי · ואל טורנס 2027</b><div class="row"><span id="who" class="mut"></span><a href="index.html">לאתר</a><button class="alt hide" id="out">התנתקות</button></div></header>
+<main>
+
+<section id="auth" class="card" style="max-width:440px;margin:30px auto">
+ <h2>כניסה לאזור האישי</h2>
+ <label>אימייל</label><input id="em" type="email" autocomplete="username" dir="ltr">
+ <label>סיסמה (לפחות 6 תווים)</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
+ <div class="row" style="margin-top:14px"><button id="login">כניסה</button><button class="alt" id="reg">הרשמה ראשונה</button><button class="alt" id="forgot">שכחתי סיסמה</button></div>
+ <div id="amsg"></div>
+ <p class="mut" style="font-size:13px">בפעם הראשונה: לוחצים "הרשמה ראשונה" עם האימייל שמסרת לאדמין, ובוחרים סיסמה.</p>
+</section>
+
+<section id="nolink" class="card hide" style="max-width:520px;margin:30px auto">
+ <h2>האימייל עוד לא משויך למשתתף</h2><p>בקש מהאדמין לשייך את האימייל שלך לשם שלך באזור הניהול, ואז רענן את הדף.</p>
+</section>
+
+<section id="app" class="hide">
+ <div class="card">
+  <h1 id="hello"></h1>
+  <div class="mut" id="sub"></div>
+  <div class="bar"><i id="barI"></i></div>
+  <div id="stat"></div>
+ </div>
+ <div class="card"><h2>מה צריך להביא</h2><div class="grp" id="list"></div></div>
+ <div class="card">
+  <h2>הדברים שלי</h2>
+  <p class="mut" style="margin-top:0">מוסיפים דברים משלך לרשימה. הם נראים רק לך ולאדמין.</p>
+  <div class="box" id="extra"></div>
+  <form id="xform" class="row" style="margin-top:10px"><input id="xin" type="text" placeholder="למשל: תרמיל קטן, נעלי הליכה..." maxlength="60" style="flex:1;min-width:200px"><button>הוסף</button></form>
+ </div>
+ <div id="smsg"></div>
+</section>
+</main>
+
+<script src="js/pack.js"></script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyBVvU1q6ivDbA1ETe7IegBMuxjpMLc3Vms",authDomain:"ski2027-b048d.firebaseapp.com",projectId:"ski2027-b048d",storageBucket:"ski2027-b048d.firebasestorage.app",messagingSenderId:"358795943072",appId:"1:358795943072:web:0e559d6a901adf953d3dc5"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msg=(el,t,k)=>{$(el).innerHTML=t?`<div class="msg ${k||''}">${esc(t)}</div>`:''};
+const ERR={'auth/invalid-credential':'אימייל או סיסמה שגויים','auth/wrong-password':'סיסמה שגויה','auth/user-not-found':'אין משתמש כזה','auth/email-already-in-use':'האימייל כבר רשום. נסה "כניסה" או "שכחתי סיסמה"','auth/weak-password':'הסיסמה חלשה, לפחות 6 תווים','auth/invalid-email':'אימייל לא תקין','auth/operation-not-allowed':'הכניסה באימייל לא מופעלת','auth/too-many-requests':'יותר מדי ניסיונות, נסה שוב עוד כמה דקות','permission-denied':'אין הרשאה'};
+const eText=e=>ERR[e.code]||('שגיאה: '+(e.code||e.message));
+const creds=()=>[$('em').value.trim(),$('pw').value];
+$('login').onclick=async()=>{try{msg('amsg','');await signInWithEmailAndPassword(auth,...creds())}catch(e){msg('amsg',eText(e),'err')}};
+$('reg').onclick=async()=>{try{msg('amsg','');await createUserWithEmailAndPassword(auth,...creds())}catch(e){msg('amsg',eText(e),'err')}};
+$('forgot').onclick=async()=>{const m=$('em').value.trim();if(!m)return msg('amsg','כתוב קודם את האימייל','err');try{await sendPasswordResetEmail(auth,m);msg('amsg','נשלח מייל לאיפוס סיסמה','ok')}catch(e){msg('amsg',eText(e),'err')}};
+$('out').onclick=()=>signOut(auth);
+const show=id=>['auth','nolink','app'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+let pid=null,cats=PACK_DEFAULT,done={},extra=[],unsub=[];
+onAuthStateChanged(auth,async u=>{
+ unsub.forEach(f=>f());unsub=[];
+ $('who').textContent=u?u.email:'';$('out').classList.toggle('hide',!u);
+ if(!u){show('auth');return}
+ try{
+  const l=await getDoc(doc(db,'links',u.email.toLowerCase()));
+  if(!l.exists()){show('nolink');return}
+  pid=l.data().pid;
+  const p=await getDoc(doc(db,'people',pid));
+  $('hello').textContent='שלום '+((p.exists()&&p.data().n)||'');
+  $('sub').textContent=p.exists()&&p.data().k?'"'+p.data().k+'"':'';
+ }catch(e){show('nolink');return}
+ show('app');
+ unsub.push(onSnapshot(doc(db,'trip','pack'),s=>{const d=s.data();cats=d&&d.cats&&d.cats.length?d.cats:PACK_DEFAULT;draw()},()=>{}));
+ unsub.push(onSnapshot(doc(db,'checks',pid),s=>{const d=s.data()||{};if(!window.__busy){done=d.done||{};extra=d.extra||[];draw()}},()=>{}));
+});
+function draw(){
+ $('list').innerHTML=cats.map(c=>`<div class="box"><h3>${esc(c.n)}</h3>${c.items.map(t=>{const k=itemKey(t);return `<label class="${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div>`).join('');
+ $('extra').innerHTML=extra.length?extra.map((x,i)=>`<label class="${x.d?'done':''}"><input type="checkbox" data-x="${i}" ${x.d?'checked':''}><span>${esc(x.t)}</span><button class="x" data-del="${i}" title="מחיקה">✕</button></label>`).join(''):'<span class="mut">עוד לא הוספת כלום.</span>';
+ const all=cats.flatMap(c=>c.items),total=all.length+extra.length,got=all.filter(t=>done[itemKey(t)]).length+extra.filter(x=>x.d).length;
+ $('barI').style.width=(total?Math.round(got/total*100):0)+'%';
+ const missing=all.filter(t=>!done[itemKey(t)]).concat(extra.filter(x=>!x.d).map(x=>x.t));
+ $('stat').innerHTML=total&&got===total?'<div class="msg ok">🎉 הכול ארוז. מוכן לטיסה.</div>':`<b>${got} מתוך ${total}</b> ארוזים${missing.length?`<div class="mut" style="margin-top:6px">חסר: ${missing.slice(0,8).map(esc).join(', ')}${missing.length>8?' ועוד '+(missing.length-8):''}</div>`:''}`;
+}
+let tm;async function save(){
+ window.__busy=true;clearTimeout(tm);
+ tm=setTimeout(async()=>{try{await setDoc(doc(db,'checks',pid),{done,extra});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__busy=false},400);
+}
+$('list').onchange=e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];draw();save()};
+$('extra').onchange=e=>{const i=e.target.dataset.x;if(i===undefined)return;extra[+i].d=e.target.checked;draw();save()};
+$('extra').onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;extra.splice(+i,1);draw();save()};
+$('xform').onsubmit=e=>{e.preventDefault();const t=$('xin').value.trim();if(!t||extra.length>=60)return;extra.push({t:t.slice(0,60),d:false});$('xin').value='';draw();save()};
+</script>
+</body>
+</html>

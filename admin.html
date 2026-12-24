@@ -72,7 +72,7 @@ small.mut{color:var(--mut)}
 </section>
 
 <section id="app" class="hide">
- <div class="tabs"><button data-t="plan" class="on">תוכנית ימים</button><button data-t="routes">מסלולים</button><button data-t="people">משתתפים</button><button data-t="users" id="tabUsers" class="hide">משתמשים</button></div>
+ <div class="tabs"><button data-t="plan" class="on">תוכנית ימים</button><button data-t="routes">מסלולים</button><button data-t="people">משתתפים</button><button data-t="pack">ציוד</button><button data-t="users" id="tabUsers" class="hide">משתמשים</button></div>
 
  <div id="t-plan" class="card">
   <h2>עריכת תוכנית היום</h2>
@@ -106,9 +106,16 @@ small.mut{color:var(--mut)}
 
  <div id="t-people" class="card hide">
   <h2>משתתפים</h2>
-  <p><small class="mut">מוסיפים את חברי הקבוצה בלי יוזר ובלי סיסמה. הם מופיעים באתר בחלק "הקבוצה", ובהמשך יקבלו אזור אישי. רק העורכים משנים כאן.</small></p>
+  <p><small class="mut">מוסיפים את חברי הקבוצה. הם מופיעים באתר בחלק "הקבוצה". אם כותבים אימייל, המשתתף נרשם עם האימייל הזה ב-<a href="me.html">האזור האישי</a> (אימייל וסיסמה לבחירתו) ומסמן שם מה הביא. בלי אימייל הוא רק מופיע ברשימה.</small></p>
   <div id="ppl"></div>
   <div class="row"><button class="alt" id="paddp">+ משתתף</button><button id="psavep">שמור משתתפים</button></div><div id="ppmsg"></div>
+ </div>
+
+ <div id="t-pack" class="card hide">
+  <h2>רשימת ציוד לכולם</h2>
+  <p><small class="mut">שורה לכל פריט. כל משתתף רואה את הרשימה באזור האישי שלו ומסמן מה הביא, ויכול להוסיף לעצמו דברים. שינוי שם של פריט מאפס את הסימון שלו אצל המשתתפים.</small></p>
+  <div id="pk"></div>
+  <div class="row"><button class="alt" id="pkadd">+ קבוצה</button><button id="pksave">שמור רשימה</button><button class="alt red" id="pkreset">חזרה לברירת מחדל</button></div><div id="pkmsg"></div>
  </div>
 
  <div id="t-users" class="card hide">
@@ -123,6 +130,7 @@ small.mut{color:var(--mut)}
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="js/days.js"></script>
+<script src="js/pack.js"></script>
 <script src="js/router.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -155,11 +163,11 @@ async function boot(u){
  if(!ok){try{const s=await getDoc(doc(db,'users',u.email.toLowerCase()));ok=s.exists()&&s.data().role==='editor'}catch(e){}}
  if(!ok){show('noaccess');return}
  show('app');$('tabUsers').classList.toggle('hide',!isAdmin);
- if(!started){started=true;initPlan();initPeople();initRoutes();if(isAdmin)initUsers()}
+ if(!started){started=true;initPlan();initPeople();initPack();initRoutes();if(isAdmin)initUsers()}
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
- ['plan','routes','people','users'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
+ ['plan','routes','people','pack','users'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
  if(b.dataset.t==='routes'&&AM)setTimeout(()=>AM.invalidateSize(),100);
 });
 const dayBtns=(el,cur,fn)=>{$(el).innerHTML=DAYS.map(d=>`<button data-n="${d.n}" class="${d.n===cur?'on':''}">${d.n}.1 ${d.w}</button>`).join('');$(el).onclick=e=>{const n=e.target.dataset.n;if(n){fn(+n);[...$(el).children].forEach(c=>c.classList.toggle('on',c.dataset.n===n))}}};
@@ -264,24 +272,45 @@ $('ralts').onclick=e=>{
 };
 
 /* ---------- people ---------- */
-let PPL=[],PDIRTY=false;
+let PPL=[],PDIRTY=false,LINKS={},CHK={},PACKDOC=null;
 function initPeople(){
- onSnapshot(collection(db,'people'),s=>{if(PDIRTY)return;PPL=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));drawPpl()});
+ onSnapshot(collection(db,'links'),s=>{LINKS={};s.forEach(d=>{LINKS[d.data().pid]=d.id});PPL.forEach(p=>{if(!p.isNew&&!PDIRTY){p.email=LINKS[p.id]||'';p.old=p.email}});drawPpl()},()=>{});
+ onSnapshot(collection(db,'checks'),s=>{CHK={};s.forEach(d=>CHK[d.id]=d.data());drawPpl()},()=>{});
+ onSnapshot(doc(db,'trip','pack'),s=>{PACKDOC=s.data();},()=>{});
+ onSnapshot(collection(db,'people'),s=>{if(PDIRTY)return;PPL=s.docs.map(d=>({id:d.id,...d.data(),email:LINKS[d.id]||'',old:LINKS[d.id]||''})).sort((a,b)=>(a.ord||0)-(b.ord||0));drawPpl()});
 }
 function drawPpl(){
- $('ppl').innerHTML=PPL.length?PPL.map((p,i)=>`<div class="slot" style="grid-template-columns:1fr 1fr 1fr 1fr auto" data-i="${i}"><input class="pn" value="${esc(p.n)}" placeholder="שם"><input class="pk" value="${esc(p.k)}" placeholder="כינוי"><input class="pr" value="${esc(p.r)}" placeholder="תפקיד"><input class="pq" value="${esc(p.q)}" placeholder="סלוגן"><div class="row"><button class="alt" data-a="up">↑</button><button class="alt" data-a="dn">↓</button><button class="alt red" data-a="del">✕</button></div></div>`).join(''):'<p><small class="mut">עוד אין משתתפים. האתר מציג את ברירת המחדל.</small></p>';
+ $('ppl').innerHTML=PPL.length?PPL.map((p,i)=>`<div class="slot" style="grid-template-columns:repeat(5,1fr) auto" data-i="${i}"><input class="pn" value="${esc(p.n)}" placeholder="שם"><input class="pk" value="${esc(p.k)}" placeholder="כינוי"><input class="pr" value="${esc(p.r)}" placeholder="תפקיד"><input class="pq" value="${esc(p.q)}" placeholder="סלוגן"><input class="pe" value="${esc(p.email)}" placeholder="אימייל (לא חובה)" dir="ltr"><div class="row"><button class="alt" data-a="up">↑</button><button class="alt" data-a="dn">↓</button><button class="alt red" data-a="del">✕</button><small class="mut">${progress(p)}</small></div></div>`).join(''):'<p><small class="mut">עוד אין משתתפים. האתר מציג את ברירת המחדל.</small></p>';
 }
-function syncPpl(){document.querySelectorAll('#ppl .slot').forEach((r,i)=>{Object.assign(PPL[i],{n:r.querySelector('.pn').value.trim(),k:r.querySelector('.pk').value.trim(),r:r.querySelector('.pr').value.trim(),q:r.querySelector('.pq').value.trim()})})}
+function packItems(){const c=PACKDOC&&PACKDOC.cats&&PACKDOC.cats.length?PACKDOC.cats:PACK_DEFAULT;return c.flatMap(x=>x.items)}
+function progress(p){const c=CHK[p.id];if(!p.email)return '';if(!c)return 'לא התחיל';const it=packItems(),got=it.filter(t=>(c.done||{})[itemKey(t)]).length;const miss=it.filter(t=>!(c.done||{})[itemKey(t)]);return got+'/'+it.length+(miss.length&&miss.length<=3?' חסר: '+miss.join(', '):'')}
+function syncPpl(){document.querySelectorAll('#ppl .slot').forEach((r,i)=>{Object.assign(PPL[i],{n:r.querySelector('.pn').value.trim(),email:r.querySelector('.pe').value.trim().toLowerCase(),k:r.querySelector('.pk').value.trim(),r:r.querySelector('.pr').value.trim(),q:r.querySelector('.pq').value.trim()})})}
 $('ppl').oninput=()=>{PDIRTY=true};
 $('paddp').onclick=()=>{syncPpl();PPL.push({id:crypto.randomUUID().replace(/-/g,'').slice(0,12),n:'',k:'',r:'',q:'',isNew:true});PDIRTY=true;drawPpl()};
 $('ppl').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;syncPpl();const i=+e.target.closest('.slot').dataset.i;
  if(a==='del'){if(!confirm('להסיר את '+(PPL[i].n||'המשתתף')+'?'))return;
-  if(!PPL[i].isNew){try{await deleteDoc(doc(db,'people',PPL[i].id))}catch(x){return msg('ppmsg',eText(x),'err')}}PPL.splice(i,1)}
+  if(!PPL[i].isNew){try{if(PPL[i].old)await deleteDoc(doc(db,'links',PPL[i].old));await deleteDoc(doc(db,'people',PPL[i].id))}catch(x){return msg('ppmsg',eText(x),'err')}}PPL.splice(i,1)}
  else if(a==='up'&&i>0)[PPL[i-1],PPL[i]]=[PPL[i],PPL[i-1]];else if(a==='dn'&&i<PPL.length-1)[PPL[i+1],PPL[i]]=[PPL[i],PPL[i+1]];
  PDIRTY=true;drawPpl()};
 $('psavep').onclick=async()=>{try{syncPpl();
- await Promise.all(PPL.filter(p=>p.n).map((p,i)=>setDoc(doc(db,'people',p.id),{n:p.n,k:p.k||'',r:p.r||'',q:p.q||'',ord:i})));
+ const bad=PPL.find(p=>p.email&&!/^\S+@\S+\.\S+$/.test(p.email));if(bad)return msg('ppmsg','אימייל לא תקין אצל '+(bad.n||'משתתף'),'err');
+ const em=PPL.filter(p=>p.email).map(p=>p.email);if(new Set(em).size!==em.length)return msg('ppmsg','אותו אימייל מופיע פעמיים','err');
+ await Promise.all(PPL.filter(p=>p.n).map(async(p,i)=>{await setDoc(doc(db,'people',p.id),{n:p.n,k:p.k||'',r:p.r||'',q:p.q||'',ord:i});
+  if(p.old&&p.old!==p.email)await deleteDoc(doc(db,'links',p.old));
+  if(p.email)await setDoc(doc(db,'links',p.email),{pid:p.id});p.old=p.email}));
  PPL=PPL.filter(p=>p.n);PPL.forEach(p=>delete p.isNew);PDIRTY=false;drawPpl();msg('ppmsg','נשמר. האתר מתעדכן בזמן אמת.','ok')}catch(e){msg('ppmsg',eText(e),'err')}};
+
+/* ---------- pack ---------- */
+let PK=[];
+function initPack(){onSnapshot(doc(db,'trip','pack'),s=>{if(PKDIRTY)return;const d=s.data();PK=(d&&d.cats&&d.cats.length?d.cats:PACK_DEFAULT).map(c=>({n:c.n,items:c.items.slice()}));drawPk()},()=>{})}
+let PKDIRTY=false;
+function drawPk(){$('pk').innerHTML=PK.map((c,i)=>`<div class="seg" style="grid-template-columns:1fr 2fr auto;align-items:start" data-i="${i}"><input class="cn" value="${esc(c.n)}" placeholder="שם הקבוצה"><textarea class="ci" style="min-height:110px">${esc(c.items.join('\n'))}</textarea><button class="alt red" data-del="${i}">✕</button></div>`).join('')}
+function syncPk(){document.querySelectorAll('#pk .seg').forEach((r,i)=>{PK[i]={n:r.querySelector('.cn').value.trim(),items:r.querySelector('.ci').value.split('\n').map(x=>x.trim()).filter(Boolean)}})}
+$('pk').oninput=()=>{PKDIRTY=true};
+$('pk').onclick=e=>{if(e.target.dataset.del===undefined)return;syncPk();PK.splice(+e.target.dataset.del,1);PKDIRTY=true;drawPk()};
+$('pkadd').onclick=()=>{syncPk();PK.push({n:'',items:[]});PKDIRTY=true;drawPk()};
+$('pksave').onclick=async()=>{try{syncPk();const cats=PK.filter(c=>c.n&&c.items.length);await setDoc(doc(db,'trip','pack'),{cats});PKDIRTY=false;msg('pkmsg','נשמר. כל המשתתפים רואים את הרשימה החדשה.','ok')}catch(e){msg('pkmsg',eText(e),'err')}};
+$('pkreset').onclick=async()=>{if(!confirm('לחזור לרשימה המקורית?'))return;try{await deleteDoc(doc(db,'trip','pack'));PKDIRTY=false;msg('pkmsg','חזר לברירת מחדל','ok')}catch(e){msg('pkmsg',eText(e),'err')}};
 
 /* ---------- users ---------- */
 function initUsers(){
