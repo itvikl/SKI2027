@@ -23,6 +23,12 @@ button.alt.on{background:#2a5584;outline:2px solid var(--y)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .msg{padding:10px 14px;border-radius:8px;margin:10px 0;background:#12304d}.msg.err{background:#4a1a1a}.msg.ok{background:#12402a}
 .hide{display:none!important}
+.av2{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2a5584 center/cover;color:#fff;font-size:13px;font-weight:800;vertical-align:middle;margin-inline-end:6px;flex:none;overflow:hidden}
+.av2.lg{width:96px;height:96px;font-size:40px;border:3px solid var(--y);margin:0 auto 12px;display:grid}
+.av2.md{width:42px;height:42px;font-size:18px;border:2px solid var(--y)}
+#welcome{position:fixed;inset:0;z-index:99;background:rgba(6,16,30,.92);display:grid;place-items:center;text-align:center;cursor:pointer;animation:wf .4s}
+#welcome h1{margin:6px 0}
+@keyframes wf{from{opacity:0}to{opacity:1}}
 .bar{height:12px;border-radius:99px;background:#09182a;border:1px solid var(--line);overflow:hidden;margin:10px 0}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--y),var(--ok));transition:width .4s}
 .grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
@@ -41,10 +47,29 @@ input[type=number],input[type=date]{background:#09182a;border:1px solid var(--li
 .dayrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .dayrow:hover{color:var(--y)}
 .x{margin-inline-start:auto;background:none;color:#ff8d84;padding:0 6px}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.jump a{background:#12304d;color:var(--txt);text-decoration:none;border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px}
+select,textarea{background:#09182a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px 12px;font:inherit}
+textarea{width:100%;min-height:70px}
+button.red{background:#c0392b;color:#fff}button.big{font-size:20px;padding:14px 26px}
+.sug{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.sug span{flex:1}
+.fr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.fr b{min-width:70px}.fr small{color:var(--mut);flex:1}
+.fr.sos{background:#4a1a1a;border-radius:8px;padding:8px}
+.fr a.go{padding:4px 12px;font-size:13px}
+.ex{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.ex span{flex:1}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.who label{display:flex;gap:6px;align-items:center;margin:0;color:var(--txt);font-size:15px}
+.net{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line)}.pos{color:var(--ok);font-weight:800}.neg{color:#ff8d84;font-weight:800}
+.poll{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#09182a}
+.opt{position:relative;display:block;width:100%;text-align:start;background:#12304d;color:var(--txt);border:1px solid var(--line);margin:6px 0;font-weight:700;overflow:hidden}
+.opt i{position:absolute;inset:0 auto 0 0;background:#2a5584;opacity:.55;z-index:0}.opt span{position:relative;z-index:1}.opt.me{outline:2px solid var(--y)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.gal div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#09182a}.gal img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.gal small{position:absolute;inset-inline:0;bottom:0;background:#000a;padding:2px 6px;font-size:12px}
+.gal .x{position:absolute;top:4px;inset-inline-start:4px;background:#000a;color:#fff;border-radius:99px;padding:2px 8px}
+#lb{position:fixed;inset:0;background:#000d;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}#lb.on{display:flex}#lb img{max-width:94vw;max-height:78vh;border-radius:8px}
 </style>
 </head>
 <body>
-<header><b>🏔️ האזור האישי · ואל טורנס 2027</b><div class="row"><span id="who" class="mut"></span><a href="index.html" class="go">🏔️ כניסה לאתר</a><button class="alt hide" id="out">התנתקות</button></div></header>
+<header><b>🏔️ האזור האישי · ואל טורנס 2027</b><div class="row"><span id="hav"></span><span id="who" class="mut"></span><a href="index.html" class="go">🏔️ כניסה לאתר</a><button class="alt hide" id="out">התנתקות</button></div></header>
 <main>
 
 <section id="auth" class="card" style="max-width:440px;margin:30px auto">
@@ -54,7 +79,7 @@ input[type=number],input[type=date]{background:#09182a;border:1px solid var(--li
   <div class="row" style="margin-top:14px"><button id="next">המשך</button></div>
  </div>
  <div id="s2" class="hide">
-  <p id="hi" style="margin:0 0 8px;font-weight:800"></p>
+  <div id="hi" style="margin:0 0 8px;font-weight:800;text-align:center"></div>
   <div class="row" style="margin-bottom:8px"><button class="alt" id="tLogin">כבר נרשמתי</button><button class="alt" id="tFirst">פעם ראשונה</button></div>
   <div id="pLogin">
    <label>סיסמה</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
@@ -90,7 +115,47 @@ input[type=number],input[type=date]{background:#09182a;border:1px solid var(--li
   <div class="box" id="extra"></div>
   <form id="xform" class="row" style="margin-top:10px"><input id="xin" type="text" placeholder="למשל: תרמיל קטן, נעלי הליכה..." maxlength="60" style="flex:1;min-width:200px"><button>הוסף</button></form>
  </div>
- <div class="card">
+
+ <div class="card" id="c-prof">
+  <h2>🎯 התאמה אישית</h2>
+  <p class="mut" style="margin-top:0">ספר קצת על עצמך, ואציע פריטים נוספים לרשימה לפי הרמה, הציוד ותחזית מזג האוויר.</p>
+  <div class="row">
+   <select id="pLvl" aria-label="רמת סקי"><option value="beg">מתחיל</option><option value="mid">בינוני</option><option value="adv">מתקדם</option></select>
+   <select id="pGear" aria-label="ציוד"><option value="own">ציוד משלי</option><option value="rent">שוכר במקום</option></select>
+   <label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--txt)"><input type="checkbox" id="pOff"> יורד מחוץ למסלולים</label>
+  </div>
+  <div id="sugg" style="margin-top:10px"></div>
+ </div>
+ <div class="jump" id="jump"><a href="#c-loc">📍 מיקום</a><a href="#c-exp">💶 הוצאות</a><a href="#c-poll">🗳️ הצבעות</a><a href="#c-gal">📷 תמונות</a><a href="#c-ski">⛷️ יומן גלישה</a></div>
+ <div class="card" id="c-loc">
+  <h2>📍 מיקום ובטיחות</h2>
+  <p class="mut" style="margin-top:0">שיתוף מיקום עם הקבוצה בזמן אמת. רק המשתתפים רשומים רואים אותו. הוא פועל רק כשהדף פתוח והמסך דלוק, נעצר אוטומטית בשבת, ואפשר לכבות בכל רגע.</p>
+  <div class="row"><button id="lShare">▶ התחל לשתף מיקום</button><button class="red big" id="lSos">🆘 SOS</button><button class="alt hide" id="lOk">✅ אני בסדר</button></div>
+  <div id="lMsg" class="mut" style="margin:8px 0"></div>
+  <div id="lList"></div>
+ </div>
+ <div class="card" id="c-exp">
+  <h2>💶 הוצאות משותפות</h2>
+  <p class="mut" style="margin-top:0">רושמים מי שילם ועל מה, והמערכת מחשבת בסוף מי חייב למי (בין״ל, ביורו).</p>
+  <form id="eForm"><div class="row"><input id="eT" type="text" placeholder="על מה? (למשל: סופר, מונית)" maxlength="60" required style="flex:1;min-width:160px"><input id="eA" type="number" step="0.01" min="0.01" max="100000" placeholder="€" required style="width:110px"><select id="eBy" aria-label="מי שילם"></select></div>
+  <div class="who" id="eW"></div><button>הוסף הוצאה</button></form>
+  <div id="eList" style="margin-top:12px"></div>
+  <h3 style="margin:16px 0 4px">מאזן</h3><div id="eNet"></div><div id="eSet"></div>
+ </div>
+ <div class="card" id="c-poll">
+  <h2>🗳️ הצבעות</h2>
+  <form id="vForm"><input id="vQ" type="text" placeholder="השאלה (למשל: איפה אוכלים בשבת בערב?)" maxlength="120" required><label>אפשרויות, אחת בכל שורה (2 עד 8)</label><textarea id="vO" required></textarea><div class="row" style="margin-top:8px"><button>פתח הצבעה</button></div></form>
+  <div id="vList"></div>
+ </div>
+ <div class="card" id="c-gal">
+  <h2>📷 תמונות הטיול</h2>
+  <p class="mut" style="margin-top:0">התמונות מכווצות ונשמרות לקבוצה בלבד. אפשר להעלות כמה ביחד.</p>
+  <label class="alt" style="display:inline-block;margin:0;padding:9px 16px;border-radius:8px;background:#1b3553;cursor:pointer;color:var(--txt);font-weight:700">⬆ העלאת תמונות<input type="file" id="gUp" accept="image/*" multiple class="hide"></label>
+  <div id="gMsg" class="mut" style="margin-top:8px"></div>
+  <div class="gal" id="gGal"></div>
+ </div>
+ <div id="lb"><img alt=""><div class="row"><a class="go" id="lbDl" download="ski2027.jpg">הורדה</a><button class="alt" id="lbX">סגירה</button></div></div>
+ <div class="card" id="c-ski">
   <h2>⛷️ יומן גלישה</h2>
   <p class="mut" style="margin-top:0">מוסיפים ירידות ומעליות. הסיכום סופר <b>רק ירידות</b> בקילומטר גלישה. מעליות נרשמות בנפרד ולא נכנסות לסכום. אפשר לראות את אורך כל ריצה ומעלית ביום במסלול באתר.</p>
   <form id="sform" class="row">
@@ -118,10 +183,13 @@ input[type=number],input[type=date]{background:#09182a;border:1px solid var(--li
 
 <script src="js/pack.js"></script>
 <script src="js/gps.js"></script>
+<script src="js/days.js"></script>
+<script src="js/wx.js"></script>
+<script type="module" src="js/assistant.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,collection,query,orderBy,limit,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyBVvU1q6ivDbA1ETe7IegBMuxjpMLc3Vms",authDomain:"ski2027-b048d.firebaseapp.com",projectId:"ski2027-b048d",storageBucket:"ski2027-b048d.firebasestorage.app",messagingSenderId:"358795943072",appId:"1:358795943072:web:0e559d6a901adf953d3dc5"});
 const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
@@ -137,38 +205,46 @@ $('next').onclick=async()=>{try{msg('amsg','');em=$('em').value.trim().toLowerCa
  if(!/^\S+@\S+\.\S+$/.test(em))return msg('amsg','כתוב אימייל תקין','err');
  const inv=await getDoc(doc(db,'invites',em));
  if(!inv.exists())return msg('amsg','האימייל הזה לא ברשימת המשתתפים. בקש מהאדמין להוסיף אותו.','err');
- $('hi').textContent='שלום '+(inv.data().name||'');$('s1').classList.add('hide');$('s2').classList.remove('hide');mode(false);
+ let ph0='';try{const ps=await getDoc(doc(db,'people',inv.data().pid||'x'));ph0=(ps.data()||{}).p||''}catch(e){}
+ $('hi').innerHTML=avH(ph0,inv.data().name,'lg')+'<div>ברוך הבא '+esc(inv.data().name||'')+'</div>';$('s1').classList.add('hide');$('s2').classList.remove('hide');mode(false);
 }catch(e){msg('amsg',eText(e),'err')}};
 $('em').addEventListener('keydown',e=>{if(e.key==='Enter')$('next').click()});
 $('login').onclick=async()=>{try{msg('amsg','');await signInWithEmailAndPassword(auth,em,$('pw').value)}catch(e){msg('amsg',eText(e)+(e.code==='auth/invalid-credential'?'. אם זו הפעם הראשונה שלך, לחץ "פעם ראשונה".':''),'err')}};
 $('reg').onclick=async()=>{try{msg('amsg','');
  if($('pw1').value.length<6)return msg('amsg','הסיסמה קצרה מדי, לפחות 6 תווים','err');
  if($('pw1').value!==$('pw2').value)return msg('amsg','הסיסמאות לא זהות','err');
- await createUserWithEmailAndPassword(auth,em,$('pw1').value)}catch(e){msg('amsg',e.code==='auth/email-already-in-use'?'כבר נרשמת עם האימייל הזה. לחץ "כבר נרשמתי" וכנס עם הסיסמה, או "שכחתי סיסמה".':eText(e),'err')}};
+ justReg=true;await createUserWithEmailAndPassword(auth,em,$('pw1').value)}catch(e){msg('amsg',e.code==='auth/email-already-in-use'?'כבר נרשמת עם האימייל הזה. לחץ "כבר נרשמתי" וכנס עם הסיסמה, או "שכחתי סיסמה".':eText(e),'err')}};
 $('forgot').onclick=async()=>{try{await sendPasswordResetEmail(auth,em);msg('amsg','נשלח מייל לאיפוס סיסמה','ok')}catch(e){msg('amsg',eText(e),'err')}};
 $('out').onclick=()=>signOut(auth);
+const okPh=p=>typeof p==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
+function avH(p,n,sz){return `<span class="av2 ${sz||''}" ${okPh(p)?`style="background-image:url(${p})"`:''}>${okPh(p)?'':esc((n||'?').trim().charAt(0))}</span>`}
+let uphoto='',justReg=false;
+const avId=id=>{const p=(typeof PEOPLE!=='undefined'?PEOPLE:[]).find(x=>x.id===id);return avH(p?p.p:(id===upid?uphoto:''),p?(p.k||p.n):'?')};
 const show=id=>['auth','nolink','app'].forEach(x=>$(x).classList.toggle('hide',x!==id));
-let pid=null,uemail='',uname='',upid='',cats=PACK_DEFAULT,done={},extra=[],unsub=[],ski={},stype='run';
+let pid=null,uemail='',uname='',upid='',cats=PACK_DEFAULT,done={},extra=[],unsub=[],ski={},stype='run',prof={lvl:'mid',gear:'own',off:false};
 onAuthStateChanged(auth,async u=>{
  unsub.forEach(f=>f());unsub=[];
- $('who').textContent=u?u.email:'';$('out').classList.toggle('hide',!u);
+ $('who').textContent=u?u.email:'';if(!u){$('hav').innerHTML='';uphoto=''}$('out').classList.toggle('hide',!u);
  if(!u){show('auth');return}
  pid=u.uid;uemail=u.email;
  try{
   const inv=await getDoc(doc(db,'invites',u.email.toLowerCase()));
   if(!inv.exists()){show('nolink');return}
-  uname=inv.data().name||'';upid=inv.data().pid||'';
-  const s=await getDoc(doc(db,'checks',pid));const d=s.data()||{};done=d.done||{};extra=d.extra||[];
-  if(!s.exists())await setDoc(doc(db,'checks',pid),{name:uname,pid:upid,email:uemail,done,extra});
+  uname=inv.data().name||'';upid=inv.data().pid||'';try{uphoto=((await getDoc(doc(db,'people',upid))).data()||{}).p||''}catch(e){}
+  const s=await getDoc(doc(db,'checks',pid));const d=s.data()||{};done=d.done||{};extra=d.extra||[];if(d.prof)prof=Object.assign(prof,d.prof);
+  if(!s.exists())await setDoc(doc(db,'checks',pid),{name:uname,pid:upid,email:uemail,done,extra,prof});
  }catch(e){msg('amsg',eText(e),'err');show('auth');return}
  start();
 });
 function start(){
- $('hello').textContent='שלום '+uname;$('sub').textContent='';
+ $('hello').innerHTML=avH(uphoto,uname,'md')+'שלום '+esc(uname);$('sub').textContent='';
+ $('hav').innerHTML=avH(uphoto,uname,'md');
+ {const w=document.createElement('div');w.id='welcome';w.innerHTML=avH(uphoto,uname,'lg')+'<h1>ברוך הבא '+esc(uname)+'</h1><div class="mut">'+(justReg?'נרשמת בהצלחה. הסיסמה נשמרה.':'טוב לראות אותך שוב')+' · ואל טורנס 2027</div>';justReg=false;w.onclick=()=>w.remove();document.body.appendChild(w);setTimeout(()=>w.remove(),3500)}
  show('app');
  unsub.push(onSnapshot(doc(db,'trip','pack'),s=>{const d=s.data();cats=d&&d.cats&&d.cats.length?d.cats:PACK_DEFAULT;draw()},()=>{}));
  unsub.push(onSnapshot(doc(db,'ski',pid),s=>{const d=s.data()||{};if(!window.__sbusy){ski=d.days||{};drawSki()}},()=>{}));
- unsub.push(onSnapshot(doc(db,'checks',pid),s=>{const d=s.data()||{};if(!window.__busy){done=d.done||{};extra=d.extra||[];draw()}},()=>{}));
+ unsub.push(onSnapshot(doc(db,'checks',pid),s=>{const d=s.data()||{};if(!window.__busy){done=d.done||{};extra=d.extra||[];if(d.prof)prof=Object.assign(prof,d.prof);draw()}},()=>{}));
+ startExtras();
 }
 function draw(){
  $('list').innerHTML=cats.map(c=>`<div class="box"><h3>${esc(c.n)}</h3>${c.items.map(t=>{const k=itemKey(t);return `<label class="${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div>`).join('');
@@ -176,11 +252,12 @@ function draw(){
  const all=cats.flatMap(c=>c.items),total=all.length+extra.length,got=all.filter(t=>done[itemKey(t)]).length+extra.filter(x=>x.d).length;
  $('barI').style.width=(total?Math.round(got/total*100):0)+'%';
  const missing=all.filter(t=>!done[itemKey(t)]).concat(extra.filter(x=>!x.d).map(x=>x.t));
+ if(window.drawSugg)drawSugg();
  $('stat').innerHTML=total&&got===total?'<div class="msg ok">🎉 הכול ארוז. מוכן לטיסה.</div>':`<b>${got} מתוך ${total}</b> ארוזים${missing.length?`<div class="mut" style="margin-top:6px">חסר: ${missing.slice(0,8).map(esc).join(', ')}${missing.length>8?' ועוד '+(missing.length-8):''}</div>`:''}`;
 }
 let tm;async function save(){
  window.__busy=true;clearTimeout(tm);
- tm=setTimeout(async()=>{try{await setDoc(doc(db,'checks',pid),{name:uname,pid:upid,email:uemail,done,extra});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__busy=false},400);
+ tm=setTimeout(async()=>{try{await setDoc(doc(db,'checks',pid),{name:uname,pid:upid,email:uemail,done,extra,prof});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__busy=false},400);
 }
 $('list').onchange=e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];draw();save()};
 $('extra').onchange=e=>{const i=e.target.dataset.x;if(i===undefined)return;extra[+i].d=e.target.checked;draw();save()};
@@ -251,6 +328,168 @@ $('gStop').onclick=()=>{if(gw!==null)navigator.geolocation.clearWatch(gw);gw=nul
 $('gFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{gFinish(GPS.parseGPX(await f.text()),'GPX')}catch(x){msg('smsg','קובץ לא תקין','err')}e.target.value=''};
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&gw!==null&&navigator.wakeLock){try{gwake=await navigator.wakeLock.request('screen')}catch(e){}}});
 if(gpts.length)gLive();
+
+// ======================= התאמה אישית =======================
+const WXm=window.WX;let WXD=null;WXm.load().then(d=>{WXD=d;drawSugg()}).catch(()=>{});
+function suggestionList(){
+ const s=[];
+ if(prof.lvl==='beg')s.push('מגני ברכיים ושוקיים (אופציונלי)','שיעור סקי לשריין מראש (ESF)');
+ if(prof.lvl==='adv')s.push('כפפות חזקות לגלישה מהירה','משקפיים עם עדשה לראות לא טובה');
+ if(prof.gear==='own')s.push('תיק או כיסוי לציוד לטיסה','חידוד קנטים ושעווה לפני הטיסה');
+ else s.push('מידות נעליים, גובה ומשקל לשכירות (שמורים בטלפון)','להזמין ציוד מראש בלה מנוויר');
+ if(prof.off)s.push('משדר מפולות','אתי מפולות','מוט גישוש');
+ if(WXD){
+  const tr=Object.values(WXD).filter(w=>w.date>='2027-01-07'&&w.date<='2027-01-14');
+  if(tr.some(w=>w.min<=-12))s.push('חימום לידיים וכפפות חמות','מסכת פנים');
+  if(tr.some(w=>w.gust>=50))s.push('צווארון או מסכת רוח');
+  if(tr.some(w=>[61,63,65,80,81,82,51,53,55].includes(w.code)))s.push('מעיל עמיד למים וכפפות רזרבה');
+ }
+ const have=new Set(cats.flatMap(c=>c.items).concat(extra.map(x=>x.t)));
+ return [...new Set(s)].filter(x=>!have.has(x));
+}
+window.drawSugg=function(){
+ $('pLvl').value=prof.lvl;$('pGear').value=prof.gear;$('pOff').checked=!!prof.off;
+ const l=suggestionList();
+ $('sugg').innerHTML=(l.length?'<b>המלצות בשבילך</b>':'<span class="mut">אין המלצות נוספות כרגע.</span>')+l.map((t,i)=>`<div class="sug"><span>${esc(t)}</span><button class="alt" data-sg="${i}">➕ הוסף לרשימה</button></div>`).join('')
+  +(WXD&&Object.keys(WXD).some(k=>k>='2027-01-07'&&k<='2027-01-14')?'<small class="mut">כולל התאמה לתחזית של ימי הטיול.</small>':'<small class="mut">התחזית של ימי הטיול עוד לא זמינה, והמלצות מזג האוויר יתווספו כשתהיה.</small>');
+};
+$('sugg').onclick=e=>{const i=e.target.dataset.sg;if(i===undefined)return;const t=suggestionList()[+i];if(!t||extra.length>=60)return;extra.push({t:t.slice(0,60),d:false});draw();save()};
+['pLvl','pGear','pOff'].forEach(id=>$(id).onchange=()=>{prof={lvl:$('pLvl').value,gear:$('pGear').value,off:$('pOff').checked};drawSugg();save()});
+
+// ======================= משתתפים (שמות) =======================
+let PEOPLE=[];
+const nameOf=id=>{const p=PEOPLE.find(x=>x.id===id);return p?(p.k||p.n):'?'};
+
+function startExtras(){
+ const sub=(r,f)=>unsub.push(onSnapshot(r,f,()=>{}));
+ sub(collection(db,'people'),s=>{PEOPLE=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));{const m=PEOPLE.find(x=>x.id===upid);if(m&&m.p!==undefined&&m.p!==uphoto){uphoto=m.p;$('hav').innerHTML=avH(uphoto,uname,'md')}}drawExp();drawLoc()});
+ sub(collection(db,'loc'),s=>{LOC={};s.forEach(d=>{const x=d.data();LOC[x.pid||d.id]=x});drawLoc()});
+ sub(collection(db,'expenses'),s=>{EXPS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ts-a.ts);drawExp()});
+ sub(collection(db,'polls'),s=>{POLLS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ts-a.ts);drawPolls()});
+ sub(collection(db,'myvotes'),s=>{VOTES=s.docs.map(d=>d.data());drawPolls()});
+ sub(query(collection(db,'photos'),orderBy('ts','desc'),limit(40)),s=>{PH=s.docs.map(d=>({id:d.id,...d.data()}));drawGal()});
+ if(localStorage.getItem('ski_share')==='1')shareStart(true);
+}
+// נעצר בהתנתקות
+$('out').addEventListener('click',()=>shareStop(true));
+
+// ======================= מיקום ו-SOS =======================
+let LOC={},lw=null,lastW=0,lastP=null,myP=null,lwake=null,sosOn=false;
+const D=(a,b)=>GPS.dist(a,b);
+const lmsg=(t,k)=>{$('lMsg').innerHTML=t?`<span class="${k==='err'?'neg':''}">${esc(t)}</span>`:''};
+async function putLoc(p,sos){
+ const c=p.coords;lastW=Date.now();lastP={lat:c.latitude,lon:c.longitude};
+ try{await setDoc(doc(db,'loc',pid),{pid:upid,name:uname,lat:c.latitude,lon:c.longitude,alt:c.altitude==null?null:Math.round(c.altitude),acc:Math.round(c.accuracy||0),ts:Date.now(),sos:!!sos});lmsg(sos?'🆘 ה-SOS נשלח לקבוצה.':'')}
+ catch(e){lmsg('לא הצלחנו לשתף: '+eText(e),'err')}
+}
+function shareStart(silent){
+ if(WXm.isShabbat()){if(!silent)lmsg('🕯️ שבת: שיתוף המיקום מושבת עד צאת השבת.','err');return}
+ if(!navigator.geolocation){lmsg('המכשיר לא תומך במיקום','err');return}
+ if(lw!==null)return;
+ lw=navigator.geolocation.watchPosition(p=>{myP={lat:p.coords.latitude,lon:p.coords.longitude};
+  const moved=lastP?D(lastP,myP):1e9,dt=Date.now()-lastW;
+  if(!lastP||(dt>=90e3&&moved>=30)||dt>=300e3||sosOn&&dt>=30e3)putLoc(p,sosOn);drawLoc()},
+  e=>{lmsg(e.code===1?'לא אישרת גישה למיקום':'מיקום: '+e.message,'err');shareStop(false)},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>lwake=w).catch(()=>{})}catch(e){}
+ localStorage.setItem('ski_share','1');$('lShare').textContent='⏹ הפסק שיתוף מיקום';$('lShare').classList.add('alt');
+ lmsg('🟢 משתף מיקום. השאר את הדף פתוח והמסך דלוק.');
+}
+async function shareStop(keepFlag){
+ if(lw!==null){navigator.geolocation.clearWatch(lw);lw=null}
+ if(lwake){lwake.release().catch(()=>{});lwake=null}
+ if(!keepFlag)localStorage.removeItem('ski_share');
+ lastP=null;sosOn=false;$('lOk').classList.add('hide');
+ $('lShare').textContent='▶ התחל לשתף מיקום';$('lShare').classList.remove('alt');
+ if(pid&&keepFlag!==2)try{await deleteDoc(doc(db,'loc',pid))}catch(e){}
+ if(keepFlag!==true&&keepFlag!==2)lmsg('השיתוף הופסק והמיקום שלך נמחק.');
+}
+$('lShare').onclick=()=>lw!==null?shareStop(false):shareStart(false);
+$('lSos').onclick=()=>{
+ if(!confirm('לשלוח SOS עם המיקום שלך לכל הקבוצה?\nזה לא מזמין עזרה רשמית. בסכנה חייגו 112.'))return;
+ if(!navigator.geolocation)return lmsg('אין מיקום במכשיר','err');
+ navigator.geolocation.getCurrentPosition(p=>{sosOn=true;putLoc(p,true);$('lOk').classList.remove('hide');if(lw===null){lmsg('🆘 נשלח. כדי שהמיקום יתעדכן, הפעל "שיתוף מיקום".')}},e=>lmsg('לא הצלחנו לקבל מיקום: '+e.message,'err'),{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+};
+$('lOk').onclick=()=>{sosOn=false;$('lOk').classList.add('hide');navigator.geolocation.getCurrentPosition(p=>putLoc(p,false),()=>deleteDoc(doc(db,'loc',pid)).catch(()=>{}),{timeout:8000})};
+setInterval(()=>{if(lw!==null&&WXm.isShabbat()){shareStop(2);lmsg('🕯️ נכנסה שבת: השיתוף נעצר. הוא לא יחזור לבד.','err');localStorage.removeItem('ski_share')}},30000);
+function drawLoc(){
+ const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'עכשיו':m<60?'לפני '+m+' דק׳':'לפני '+Math.round(m/60)+' שע׳'};
+ const rows=PEOPLE.filter(p=>p.id!==upid&&LOC[p.id]).map(p=>{const l=LOC[p.id],d=myP?D(myP,l):null;
+  return `<div class="fr ${l.sos?'sos':''}"><b>${l.sos?'🆘 ':''}${avH(p.p,p.k||p.n)}${esc(p.k||p.n)}</b><small>${ago(l.ts)}${d!=null?' · '+(d<1000?Math.round(d/10)*10+' מ׳':(d/1000).toFixed(1)+' ק״מ'):''}${l.alt!=null?' · גובה '+l.alt+' מ׳':''}</small><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}">מפה</a><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${l.lat},${l.lon}">נווט</a><button class="alt" data-ask="${esc(p.k||p.n)}">איך מגיעים?</button></div>`}).join('');
+ $('lList').innerHTML=rows||'<span class="mut">אף חבר לא משתף מיקום כרגע.</span>';
+}
+$('lList').onclick=e=>{const n=e.target.dataset.ask;if(n&&window.AssistantAsk)AssistantAsk('איך מגיעים ל'+n)};
+setInterval(drawLoc,30000);
+
+// ======================= הוצאות =======================
+let EXPS=[];
+const eur=n=>n.toFixed(2)+' €';
+function drawExp(){
+ if(!$('eBy'))return;
+ const cur=$('eBy').value||upid;
+ $('eBy').innerHTML=PEOPLE.map(p=>`<option value="${esc(p.id)}">${esc(p.k||p.n)}</option>`).join('');$('eBy').value=PEOPLE.some(p=>p.id===cur)?cur:upid;
+ if(!$('eW').dataset.ok||$('eW').dataset.n!=PEOPLE.length){$('eW').dataset.ok=1;$('eW').dataset.n=PEOPLE.length;$('eW').innerHTML='<span class="mut">מתחלק בין:</span>'+PEOPLE.map(p=>`<label><input type="checkbox" value="${esc(p.id)}" checked>${esc(p.k||p.n)}</label>`).join('')}
+ $('eList').innerHTML=EXPS.length?EXPS.map(x=>`<div class="ex"><span><b>${esc(x.t)}</b> · ${avId(x.by)}${esc(nameOf(x.by))} שילם ${eur(x.amt)} · בין ${x.w.length}</span>${x.uid===pid?`<button class="x" data-edel="${x.id}" title="מחיקה">✕</button>`:''}</div>`).join(''):'<span class="mut">עוד לא נרשמו הוצאות.</span>';
+ const net=Split.balances(EXPS);
+ $('eNet').innerHTML=PEOPLE.map(p=>{const v=net[p.id]||0;return `<div class="net"><span>${avH(p.p,p.k||p.n)}${esc(p.k||p.n)}</span><span class="${v>0.005?'pos':v<-0.005?'neg':''}">${v>0.005?'מגיע לו '+eur(v):v<-0.005?'חייב '+eur(-v):'מאוזן'}</span></div>`}).join('');
+ const st=Split.settle(net);
+ $('eSet').innerHTML=st.length?'<h3 style="margin:14px 0 4px">מי משלם למי</h3>'+st.map(x=>`<div class="net"><span>${avId(x.from)}${esc(nameOf(x.from))} ← ${avId(x.to)}${esc(nameOf(x.to))}</span><b>${eur(x.amt)}</b></div>`).join('')+`<small class="mut">סך הכול ${eur(EXPS.reduce((a,x)=>a+x.amt,0))} · מינימום העברות</small>`:'';
+}
+$('eForm').onsubmit=async e=>{e.preventDefault();
+ const t=$('eT').value.trim(),a=Math.round(parseFloat($('eA').value)*100)/100,by=$('eBy').value,w=[...$('eW').querySelectorAll('input:checked')].map(x=>x.value);
+ if(!t||!(a>0)||!by||!w.length)return msg('smsg','צריך תיאור, סכום ולפחות משתתף אחד','err');
+ try{await addDoc(collection(db,'expenses'),{uid:pid,by,amt:a,t:t.slice(0,60),w,ts:Date.now()});$('eT').value='';$('eA').value='';msg('smsg','')}catch(x){msg('smsg','לא נשמר: '+eText(x),'err')}};
+$('eList').onclick=async e=>{const id=e.target.dataset.edel;if(!id||!confirm('למחוק את ההוצאה?'))return;try{await deleteDoc(doc(db,'expenses',id))}catch(x){msg('smsg',eText(x),'err')}};
+
+// ======================= הצבעות =======================
+let POLLS=[],VOTES=[];
+const myVotes=()=>((VOTES.find(v=>v.uid===pid)||{}).v)||{};
+function drawPolls(){
+ if(!$('vList'))return;
+ const mv=myVotes();
+ $('vList').innerHTML=POLLS.length?POLLS.map(p=>{
+  const c=p.opts.map(()=>0);VOTES.forEach(v=>{const i=v.v&&v.v[p.id];if(i!=null&&c[i]!=null)c[i]++});const tot=c.reduce((a,b)=>a+b,0);
+  return `<div class="poll"><b>${esc(p.q)}</b> <small class="mut">· ${esc(p.by||'')}${p.closed?' · נסגרה':''}</small>${p.opts.map((o,i)=>`<button class="opt ${mv[p.id]===i?'me':''}" ${p.closed?'disabled':''} data-vp="${p.id}" data-vi="${i}"><i style="width:${tot?Math.round(c[i]/tot*100):0}%"></i><span>${esc(o)} · ${c[i]}</span></button>`).join('')}
+  ${p.uid===pid?`<div class="row" style="margin-top:6px"><button class="alt" data-vc="${p.id}" data-s="${p.closed?0:1}">${p.closed?'פתח מחדש':'סגור הצבעה'}</button><button class="alt red" data-vd="${p.id}">מחק</button></div>`:''}</div>`}).join(''):'<span class="mut">אין הצבעות. פתחו אחת למעלה.</span>';
+}
+$('vForm').onsubmit=async e=>{e.preventDefault();
+ const q=$('vQ').value.trim(),o=$('vO').value.split('\n').map(x=>x.trim().slice(0,60)).filter(Boolean).slice(0,8);
+ if(!q||o.length<2)return msg('smsg','צריך שאלה ולפחות שתי אפשרויות','err');
+ try{await addDoc(collection(db,'polls'),{uid:pid,by:uname,q:q.slice(0,120),opts:o,ts:Date.now(),closed:false});$('vQ').value='';$('vO').value='';msg('smsg','')}catch(x){msg('smsg','לא נשמר: '+eText(x),'err')}};
+$('vList').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+ try{
+  if(t.dataset.vp){const v=Object.assign({},myVotes());v[t.dataset.vp]=+t.dataset.vi;await setDoc(doc(db,'myvotes',pid),{uid:pid,name:uname,v})}
+  else if(t.dataset.vc)await setDoc(doc(db,'polls',t.dataset.vc),{closed:t.dataset.s==='1'},{merge:true});
+  else if(t.dataset.vd&&confirm('למחוק את ההצבעה?'))await deleteDoc(doc(db,'polls',t.dataset.vd));
+ }catch(x){msg('smsg',eText(x),'err')}};
+
+// ======================= תמונות =======================
+let PH=[];
+function drawGal(){
+ if(!$('gGal'))return;
+ $('gGal').innerHTML=PH.length?PH.map(p=>`<div><img src="${p.d}" alt="${esc(p.c||'תמונה מהטיול')}" data-lb="${p.id}" loading="lazy"><small>${esc(p.name||'')}</small>${p.uid===pid?`<button class="x" data-pdel="${p.id}" title="מחיקה">✕</button>`:''}</div>`).join(''):'<span class="mut">עוד אין תמונות.</span>';
+}
+async function shrink(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  let max=1400,q=.72,d='';
+  for(let t=0;t<6;t++){const r=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<=430000)return d;max*=.8;q=Math.max(.4,q-.06)}
+  return null;
+ }finally{URL.revokeObjectURL(url)}
+}
+$('gUp').onchange=async e=>{
+ const fs=[...e.target.files];e.target.value='';let ok=0;
+ for(const f of fs){
+  $('gMsg').textContent='מעלה '+(ok+1)+' מתוך '+fs.length+'...';
+  try{const d=await shrink(f);if(!d){$('gMsg').textContent='תמונה אחת גדולה מדי ודולגה';continue}
+   await addDoc(collection(db,'photos'),{uid:pid,name:uname,d,c:'',ts:Date.now()});ok++}catch(x){$('gMsg').textContent='שגיאה: '+eText(x);}
+ }
+ if(ok)$('gMsg').textContent='הועלו '+ok+' תמונות';
+};
+$('gGal').onclick=async e=>{
+ const lb=e.target.dataset.lb;if(lb){const p=PH.find(x=>x.id===lb);if(p){$('lb').querySelector('img').src=p.d;$('lbDl').href=p.d;$('lb').classList.add('on')}return}
+ const id=e.target.dataset.pdel;if(id&&confirm('למחוק את התמונה?'))try{await deleteDoc(doc(db,'photos',id))}catch(x){msg('smsg',eText(x),'err')}};
+$('lbX').onclick=()=>$('lb').classList.remove('on');$('lb').onclick=e=>{if(e.target===$('lb'))$('lb').classList.remove('on')};
 </script>
 </body>
 </html>

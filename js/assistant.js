@@ -11,7 +11,7 @@ const WXm=window.WX;
 
 /* ---------- עזרים ---------- */
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const strip=h=>{const t=document.createElement('template');t.innerHTML=String(h==null?'':h);return t.content.textContent.replace(/\s+/g,' ').trim()};
+const strip=h=>{const t=document.createElement('template');t.innerHTML=String(h==null?'':h).replace(/<\/(span|em|b|strong)>/g,'$& ');return t.content.textContent.replace(/\s+/g,' ').trim()};
 const norm=q=>q.replace(/[\u0591-\u05C7]/g,'').replace(/["'״׳`?!.,;:()]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
 const pad=n=>String(n).padStart(2,'0');
 const rad=x=>x*Math.PI/180;
@@ -40,7 +40,7 @@ onSnapshot(collection(db,'plan'),s=>{s.forEach(x=>{const o=x.data(),d=S.days[x.i
 onSnapshot(collection(db,'people'),s=>{S.people=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));window.ASSIST_PEOPLE=S.people},onErr);
 
 /* הודעת קבוצה מהאדמין: סרגל עליון + התראה מקומית אם אושרה */
-onSnapshot(doc(db,'trip','notice'),s=>{const d=s.data();if(!d||!d.t)return;S.notice=d;showNotice(d)},onErr);
+onSnapshot(doc(db,'trip','notice'),s=>{const d=s.data();if(!d||!d.t){if(barMode==='n'){bar.className='';barMode=''}return}S.notice=d;showNotice(d)},onErr);
 
 onAuthStateChanged(auth,async u=>{
  unsubs.forEach(f=>f());unsubs=[];S.me=null;S.loc={};S.checks=null;S.exps=[];S.polls=[];S.votes=[];renderChips();sosBar();
@@ -141,6 +141,7 @@ function renderChips(){
 $('as-chips').onclick=e=>{const q=e.target.dataset.q;if(!q)return;if(q==='__notif'){Notification.requestPermission().then(renderChips);return}ask(q)};
 $('as-f').onsubmit=e=>{e.preventDefault();const v=$('as-i').value.trim();if(v){$('as-i').value='';ask(v)}};
 window.AssistantAsk=q=>{openP(true);ask(q)};
+if(/[?&]asdebug\b/.test(location.search))window.__asState=S; // לבדיקות בלבד
 
 /* ---------- סרגל הודעות ו-SOS ---------- */
 const bar=$('as-bar');let barMode='',barDismissed={};
@@ -295,14 +296,14 @@ async function routeHtml(p){
   await loadRouter();
   const a=Router.nearest(me.lat,me.lon,450),b=Router.nearest(l.lat,l.lon,450);
   if(a<0||b<0)throw new Error('off');
-  if(a===b)return h+'<br>אתם באותה נקודה בערך. הוא ממש לידך 🙂';
+  if(a===b||d<120)return h+'<br>אתם כמעט באותה נקודה. הוא ממש לידך 🙂';
   const alts=Router.alternatives([a,b],'אל '+nm,'');
   const ok=alts.filter(x=>x.seg);
   if(!ok.length)throw new Error('none');
   const f=ok[0],s=f.seg;
   const LT={gondola:'🚠',cable_car:'🚡',chair_lift:'💺',platter:'⛷️',drag_lift:'⛷️',mixed_lift:'💺'};
   h+=`<br>⏱ כ-<b>${s.min}</b> דק׳ · ⛷ ${s.ski_km} ק״מ סקי · 🚠 ${s.lifts} מעליות <small>(${esc(f.level.name)})</small>`;
-  h+=s.steps.map(x=>x.t==='lift'?row('🚠',(LT[x.type]||'')+' עולים ב'+x.name+' ('+Math.max(1,Math.round(x.min))+' דק׳)'):row('⛷️','פיסטה '+DL[x.d]+' '+x.name+' ('+(x.len/1000).toFixed(1)+' ק״מ)')).join('');
+  h+=s.steps.map(x=>x.t==='lift'?row('🚠',(LT[x.type]||'')+' מעלית '+x.name+', עולים ('+Math.max(1,Math.round(x.min))+' דק׳)'):row('⛷️','פיסטה '+DL[x.d]+' '+x.name+' ('+(x.len/1000).toFixed(1)+' ק״מ)')).join('');
   if(ok.length>1)h+='<small>יש גם חלופה ברמת קושי אחרת באתר, במפה למעלה.</small>';
   h+='<small>המסלול מחושב מהנקודה הקרובה ביותר לכל אחד מכם על הפיסטות והמעליות. הוא לא כולל הליכה, ולא בודק אילו מעליות פתוחות כרגע.</small>';
  }catch(e){
@@ -375,7 +376,7 @@ const INTENTS=[
   return '<b>איפה ישנים</b>'+(w==='j'?J:w==='b'?B:J+B)+(w?'':'<small>במוצאי שבת עוברים בין המקומות.</small>')}},
  {re:/ליון|טיסה|שדה תעופה|נחיתה|איך מגיעים לואל|נסיעה|הסעה|(?:^| )רכב(?: |$)|לנחות/,run:()=>{
   const sl=(n,re)=>day(n).slots.filter(x=>re.test(x[1])||re.test(x[0])).map(x=>row(n+'.1 · '+x[0],x[1])).join('');
-  return '<b>✈️ טיסות ונסיעות</b>'+sl(7,/ליון|נסיעה|נחיתה|רכב/)+sl(14,/נסיעה|טיסה|ליון/)+'<small>ליון עד לה מנוויר כ-3 עד 3.5 שעות, והחזרה 3.5 עד 4 שעות, תלוי בפקקים.</small>'}},
+  return '<b>✈️ טיסות ונסיעות</b>'+sl(7,/ליון|נסיעה|נחיתה|הסעה/)+sl(14,/נסיעה|טיסה|ליון/)+'<small>ליון עד לה מנוויר כ-3 עד 3.5 שעות, והחזרה 3.5 עד 4 שעות, תלוי בפקקים.</small>'}},
  {re:/סקי ?פס|(?:^| )פס(?: |$)|שכירות ציוד|ציוד סקי|חנות|שיעור|esf|קסדה|מפולות/,run:q=>{
   const rows=dayList().map(d=>{const s=d.slots.filter(x=>/פס 3|סקי פס|ציוד סקי|חנות|מחזירים ציוד|ציוד/.test(x[1]));return s.length?row(d.n+'.1 · '+s[0][0],s[0][1]):''}).join('');
   return '<b>🎿 פס וציוד</b>'+rows+'<small>כדאי לקנות פס 3 עמקים מראש אונליין. קסדה חובה, ואם מישהו יורד מחוץ למסלולים, ציוד מפולות הוא תנאי להצטרפות.</small>'}},

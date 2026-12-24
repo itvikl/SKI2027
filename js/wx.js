@@ -22,7 +22,8 @@ window.WX=(function(){
     // עומק שלג משוער בצהריים (מטרים -> ס"מ)
     let sd=null;if(h.time&&h.snow_depth){const k=h.time.indexOf(t+'T12:00');if(k>=0&&h.snow_depth[k]!=null)sd=Math.round(h.snow_depth[k]*100)}
     out[t]={date:t,code:d.weather_code[i],max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],snow:d.snowfall_sum[i],wind:d.wind_speed_10m_max[i],gust:d.wind_gusts_10m_max[i],depth:sd}});
-   DATA=out;return out}).catch(e=>{P=null;throw e});
+   DATA=out;try{localStorage.setItem('ski_wx',JSON.stringify({t:Date.now(),d:out}))}catch(e){}return out})
+   .catch(e=>{P=null;try{const c=JSON.parse(localStorage.getItem('ski_wx')||'null');if(c&&c.d){DATA=c.d;P=Promise.resolve(c.d);return c.d}}catch(x){}throw e});
   return P;
  }
  const info=c=>CODES[c]||['❔','—'];

@@ -73,7 +73,7 @@ small.mut{color:var(--mut)}
 </section>
 
 <section id="app" class="hide">
- <div class="tabs"><button data-t="plan" class="on">תוכנית ימים</button><button data-t="routes">מסלולים</button><button data-t="people">משתתפים</button><button data-t="pack">ציוד</button><button data-t="users" id="tabUsers" class="hide">משתמשים</button></div>
+ <div class="tabs"><button data-t="plan" class="on">תוכנית ימים</button><button data-t="routes">מסלולים</button><button data-t="people">משתתפים</button><button data-t="pack">ציוד</button><button data-t="notice">הודעה לקבוצה</button><button data-t="users" id="tabUsers" class="hide">משתמשים</button></div>
 
  <div id="t-plan" class="card">
   <h2>עריכת תוכנית היום</h2>
@@ -119,6 +119,15 @@ small.mut{color:var(--mut)}
   <p><small class="mut">שורה לכל פריט. כל משתתף רואה את הרשימה באזור האישי שלו ומסמן מה הביא, ויכול להוסיף לעצמו דברים. שינוי שם של פריט מאפס את הסימון שלו אצל המשתתפים.</small></p>
   <div id="pk"></div>
   <div class="row"><button class="alt" id="pkadd">+ קבוצה</button><button id="pksave">שמור רשימה</button><button class="alt red" id="pkreset">חזרה לברירת מחדל</button></div><div id="pkmsg"></div>
+ </div>
+
+ <div id="t-notice" class="card hide">
+  <h2>הודעה לקבוצה</h2>
+  <p><small class="mut">ההודעה מופיעה כסרגל צהוב בראש האתר והאזור האישי אצל כל מי שפותח אותם, ובמכשירים שאישרו התראות גם כהתראה. היא מתעדכנת בזמן אמת, אבל כל עוד הדף סגור אין התראה לטלפון (התראת Push אמיתית דורשת שרת).</small></p>
+  <div class="row" style="margin-bottom:8px"><button class="alt" data-tpl="התוכנית של היום השתנתה, בדקו באתר">שינוי תוכנית</button><button class="alt" data-tpl="היציאה מוקדמת, נפגשים בלובי">יציאה מוקדמת</button><button class="alt" data-tpl="רוח חזקה, ייתכן ששינוי בתוכנית. עקבו אחרי ההודעות">מזג אוויר</button><button class="alt" data-tpl="נקודת המפגש השתנתה: ">נקודת מפגש</button></div>
+  <textarea id="ntxt" maxlength="200" placeholder="טקסט ההודעה (עד 200 תווים)"></textarea>
+  <div class="row" style="margin-top:8px"><button id="nsend">שלח לכולם</button><button class="alt red" id="nclear">נקה הודעה</button></div>
+  <div id="nmsg"></div><div id="ncur"></div>
  </div>
 
  <div id="t-users" class="card hide">
@@ -170,7 +179,7 @@ async function boot(u){
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
- ['plan','routes','people','pack','users'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
+ ['plan','routes','people','pack','notice','users'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
  if(b.dataset.t==='routes'&&AM)setTimeout(()=>AM.invalidateSize(),100);
 });
 const dayBtns=(el,cur,fn)=>{$(el).innerHTML=DAYS.map(d=>`<button data-n="${d.n}" class="${d.n===cur?'on':''}">${d.n}.1 ${d.w}</button>`).join('');$(el).onclick=e=>{const n=e.target.dataset.n;if(n){fn(+n);[...$(el).children].forEach(c=>c.classList.toggle('on',c.dataset.n===n))}}};
@@ -321,6 +330,13 @@ $('pk').onclick=e=>{if(e.target.dataset.del===undefined)return;syncPk();PK.splic
 $('pkadd').onclick=()=>{syncPk();PK.push({n:'',items:[]});PKDIRTY=true;drawPk()};
 $('pksave').onclick=async()=>{try{syncPk();const cats=PK.filter(c=>c.n&&c.items.length);await setDoc(doc(db,'trip','pack'),{cats});PKDIRTY=false;msg('pkmsg','נשמר. כל המשתתפים רואים את הרשימה החדשה.','ok')}catch(e){msg('pkmsg',eText(e),'err')}};
 $('pkreset').onclick=async()=>{if(!confirm('לחזור לרשימה המקורית?'))return;try{await deleteDoc(doc(db,'trip','pack'));PKDIRTY=false;msg('pkmsg','חזר לברירת מחדל','ok')}catch(e){msg('pkmsg',eText(e),'err')}};
+
+/* ---------- notice ---------- */
+onAuthStateChanged(auth,u=>{if(!u)return;onSnapshot(doc(db,'trip','notice'),s=>{const d=s.data();$('ncur').innerHTML=d&&d.t?'<p><small class="mut">ההודעה הפעילה כרגע:</small><br><b>'+esc(d.t)+'</b></p>':'<p><small class="mut">אין הודעה פעילה.</small></p>'},()=>{})});
+document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{$('ntxt').value=b.dataset.tpl;$('ntxt').focus()});
+$('nsend').onclick=async()=>{const t=$('ntxt').value.trim();if(!t)return msg('nmsg','כתוב הודעה','err');
+ try{await setDoc(doc(db,'trip','notice'),{t:t.slice(0,200),ts:Date.now(),id:String(Date.now())});$('ntxt').value='';msg('nmsg','נשלח. כולם יראו את הסרגל.','ok')}catch(e){msg('nmsg',eText(e),'err')}};
+$('nclear').onclick=async()=>{try{await setDoc(doc(db,'trip','notice'),{t:'',ts:Date.now(),id:String(Date.now())});msg('nmsg','נוקה','ok')}catch(e){msg('nmsg',eText(e),'err')}};
 
 /* ---------- users ---------- */
 function initUsers(){

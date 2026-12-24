@@ -522,6 +522,8 @@ tick();setInterval(tick,1000);
 </script>
 <script src="js/days.js"></script>
 <script src="js/pack.js"></script>
+<script src="js/wx.js"></script>
+<script type="module" src="js/assistant.js"></script>
 <script>
 const DAYS0=JSON.parse(JSON.stringify(DAYS));
 function cleanHTML(s){const t=document.createElement('template');t.innerHTML=String(s==null?'':s);
@@ -577,24 +579,29 @@ packGrid.addEventListener('change',e=>{saved[e.target.dataset.k]=e.target.checke
 
 /* ---------- weather ---------- */
 (async()=>{
- const W={0:['☀️','בהיר'],1:['🌤️','בהיר ברובו'],2:['⛅','מעונן חלקית'],3:['☁️','מעונן'],45:['🌫️','ערפל'],48:['🌫️','ערפל'],
- 51:['🌦️','טפטוף'],53:['🌦️','טפטוף'],55:['🌦️','טפטוף'],61:['🌧️','גשם'],63:['🌧️','גשם'],65:['🌧️','גשם חזק'],
- 71:['🌨️','שלג קל'],73:['🌨️','שלג'],75:['❄️','שלג כבד'],77:['🌨️','גרגירי שלג'],80:['🌦️','ממטרים'],81:['🌧️','ממטרים'],82:['🌧️','ממטרים חזקים'],
- 85:['🌨️','ממטרי שלג'],86:['❄️','ממטרי שלג כבדים'],95:['⛈️','סופת רעמים'],96:['⛈️','סופת רעמים'],99:['⛈️','סופת רעמים']};
  const box=document.getElementById('wx');
  try{
-  const u='https://api.open-meteo.com/v1/forecast?latitude=45.298&longitude=6.581&elevation=2300&timezone=Europe%2FParis&forecast_days=7'
-   +'&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max';
-  const j=await (await fetch(u)).json(),d=j.daily;
-  const heb=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
-  box.innerHTML=d.time.map((t,i)=>{
-   const dt=new Date(t+'T12:00:00'),w=W[d.weather_code[i]]||['❔','—'];
-   const trip=dt>=new Date('2027-01-07T00:00:00')&&dt<=new Date('2027-01-14T23:59:59');
+  const data=await WX.load(),today=WX.parisDate(),keys=Object.keys(data).sort().filter(k=>k>=today);
+  const heb=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],col={great:'#35c27a',ok:'#ffd000',rough:'#ff6b5e'};
+  const inTrip=k=>k>='2027-01-07'&&k<='2027-01-14';
+  const show=keys.filter((k,i)=>i<7||inTrip(k));
+  box.innerHTML=show.map(k=>{
+   const w=data[k],dt=new Date(k+'T12:00:00'),[ic,nm]=WX.info(w.code),trip=inTrip(k),a=WX.advice(w,trip?+k.slice(8):null);
    return `<div class="wd ${trip?'trip':''}"><div class="dd">יום ${heb[dt.getDay()]}</div><div class="dm">${dt.getDate()}/${dt.getMonth()+1}${trip?' · בטיול':''}</div>
-   <div class="wi">${w[0]}</div><div class="wn">${w[1]}</div>
-   <div class="tm">${Math.round(d.temperature_2m_max[i])}° <span>/ ${Math.round(d.temperature_2m_min[i])}°</span></div>
-   <div class="sn">❄ ${d.snowfall_sum[i].toFixed(1)} ס״מ</div><div class="wn">רוח ${Math.round(d.wind_speed_10m_max[i])} קמ״ש</div></div>`}).join('');
-  document.getElementById('wxnote').textContent='מקור: Open-Meteo. ימי הטיול (7–14 בינואר) יסומנו במסגרת ברגע שייכנסו לטווח התחזית.';
+   <div class="wi">${ic}</div><div class="wn">${nm}</div>
+   <div class="tm">${Math.round(w.max)}° <span>/ ${Math.round(w.min)}°</span></div>
+   <div class="sn">❄ ${w.snow.toFixed(1)} ס״מ</div><div class="wn">רוח ${Math.round(w.wind)} קמ״ש</div>${w.depth!=null&&w.depth>0?`<div class="wn">מצע ~${w.depth} ס״מ</div>`:''}
+   ${trip?`<div class="wn" style="color:${col[a.rate]};font-weight:800">${a.label}</div>`:''}</div>`}).join('');
+  const tr=keys.filter(inTrip);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let adv=document.getElementById('wxAdv');if(!adv){adv=document.createElement('div');adv.id='wxAdv';adv.className='tips';adv.style.marginTop='14px';box.insertAdjacentElement('afterend',adv)}
+  adv.innerHTML=tr.map(k=>{const n=+k.slice(8),d=DAYS.find(x=>x.n===n),a=WX.advice(data[k],n);
+   return `<div class="tip"><b>${d?d.i+' ':''}${n}.1 · ${a.label}</b><p>${a.tips.length?a.tips.map(esc).join('. ')+'.':'אין המלצות מיוחדות.'}</p></div>`}).join('');
+  document.getElementById('wxnote').textContent=tr.length?'מקור: Open-Meteo, עד 16 יום קדימה. ההמלצות הן אוטומטיות לפי הנתונים, ולא מחליפות את דוח השלג והמפולות של ההר.':'מקור: Open-Meteo. ימי הטיול (7–14 בינואר) ייכנסו לתחזית ביום שהם בטווח 16 הימים, ואז תופיע גם המלצה אוטומטית לכל יום.';
+  // המלצה ליום הנוכחי בכרטיס "היום"
+  window.wxTodayTip=n=>{const w=data['2027-01-'+String(n).padStart(2,'0')];if(!w)return'';const a=WX.advice(w,n);return `<small class="wxt">${a.label}${a.tips.length?': '+esc(a.tips[0]):''}</small>`};
+  const t=document.getElementById('today'),n=WX.tripDay();
+  if(t&&n&&t.style.display==='block'&&!t.querySelector('.wxt'))t.insertAdjacentHTML('beforeend',window.wxTodayTip(n));
  }catch(e){box.innerHTML='<div class="wxnote">לא הצלחנו לטעון תחזית כרגע. נסו לרענן.</div>'}
 })();
 
@@ -668,7 +675,7 @@ const TRAINING=[
  const el=document.querySelector('.day[data-n="'+n+'"]');
  if(el){el.querySelector('h3').insertAdjacentHTML('beforeend','<span class="badge-today">היום</span>');if(first)el.scrollIntoView({block:'center'})}
  const t=document.getElementById('today');t.style.display='block';
- t.innerHTML='🔥 היום, יום '+d.w+' '+n+'.1 · '+d.t+'<small>משימה: '+(d.m||'')+'</small>';
+ t.innerHTML='🔥 היום, יום '+d.w+' '+n+'.1 · '+d.t+'<small>משימה: '+(d.m||'')+'</small>'+(window.wxTodayTip?window.wxTodayTip(n):'');
  }
  window.markToday=()=>run(false);run(true);
 })();
@@ -895,7 +902,14 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    return o}).filter(o=>o.rn>0).sort((a,b)=>b.km-a.km);
   if(!rows.length){box.innerHTML='<p class="lead" style="margin:0">עוד אין נתוני גלישה. הם יופיעו כאן כשיתחילו לרשום באזור האישי. <a href="?demo=1#skiboard" style="color:var(--ice)">הצג נתוני דמו</a></p>';return}
   const f=n=>(Math.round(n*10)/10).toFixed(1),tot=rows.reduce((a,o)=>a+o.km,0);
-  box.innerHTML=`<div class="sbrow hd"><span></span><span>גולש</span><span>ק"מ גלישה</span><span>ק"מ ברכבלים</span><span class="opt">ירידות</span><span class="opt">ירידה אנכית</span><span class="opt">מקס׳ קמ"ש</span></div>`+
+  let sumHtml='';
+  if(v==='all'){
+   const T={rn:0,v:0,mx:0,mxn:'',days:{}};rows.forEach(o=>{T.rn+=o.rn;T.v+=o.v;if(o.mx!=null&&o.mx>T.mx){T.mx=o.mx;T.mxn=o.n}});
+   data.forEach(p=>Object.keys(p.days||{}).forEach(k=>{T.days[k]=(T.days[k]||0)+((p.days[k].rk)||0)}));
+   const bd=Object.entries(T.days).sort((a,b)=>b[1]-a[1])[0],nd=Object.keys(T.days).length;
+   sumHtml=`<div class="sbsum" style="margin:0 0 14px;color:var(--txt);font-size:16px">🏔️ <b>סיכום הטיול</b>: ${f(tot)} ק"מ גלישה ב-${nd} ימים · ${T.rn} ירידות${T.v?` · ${T.v.toLocaleString('he-IL')} מ׳ ירידה אנכית (≈ ${(T.v/8849).toFixed(1)} אוורסטים)`:''}${T.mx?` · שיא מהירות ${T.mx} קמ"ש (${esc(T.mxn)})`:''}${bd?` · היום החזק: ${dl(bd[0])} עם ${f(bd[1])} ק"מ`:''}</div>`;
+  }
+  box.innerHTML=sumHtml+`<div class="sbrow hd"><span></span><span>גולש</span><span>ק"מ גלישה</span><span>ק"מ ברכבלים</span><span class="opt">ירידות</span><span class="opt">ירידה אנכית</span><span class="opt">מקס׳ קמ"ש</span></div>`+
    rows.map((o,i)=>`<div class="sbrow" data-pid="${esc(o.pid)}" data-n="${esc(o.n)}" style="cursor:pointer"><span class="sbn">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><span><b>${esc(o.n)}</b>${v!=='all'&&o.f?`<br><small style="color:var(--mut)">${hm(o.f)}–${hm(o.l)}</small>`:''}${v==='all'&&o.by.length?`<br><small style="color:var(--mut)">${o.by.map(x=>`<span dir="ltr" style="display:inline-block">${dl(x[0])}: ${f(x[1])}</span>`).join(' · ')}</small>`:''}</span><b class="km">${f(o.km)}</b><span style="color:var(--mut)">${f(o.lk)}</span><span class="opt">${o.rn}</span><span class="opt">${o.v?o.v.toLocaleString('he-IL')+' מ׳':'-'}</span><span class="opt">${o.mx!=null?o.mx:'-'}</span></div>`).join('')+
    `<div class="sbsum">סך הקבוצה: <b style="color:var(--ice)">${f(tot)}</b> ק"מ גלישה, ו-<b>${f(rows.reduce((a,o)=>a+o.lk,0))}</b> ק"מ ברכבלים. הרכבלים לא נספרים בגלישה.</div>`;
  };
