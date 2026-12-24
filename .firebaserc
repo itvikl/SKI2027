@@ -1,1 +1,17 @@
-{ "projects": { "default": "ski2027-b048d" } }
+{
+  "projects": {
+    "default": "ski2027-b048d"
+  },
+  "targets": {
+    "ski2027-b048d": {
+      "hosting": {
+        "old": [
+          "ski2027-b048d"
+        ],
+        "app": [
+          "ski2027-app"
+        ]
+      }
+    }
+  }
+}
