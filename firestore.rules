@@ -34,6 +34,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isEditor() && day.matches('^[0-9]+$');
     }
+    // משתתפי הקבוצה: כולם רואים, עורכים מנהלים
+    match /people/{id} {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['n','k','r','q','ord']);
+      allow delete: if isEditor();
+    }
     // רשימת העורכים: רק האדמין מנהל, וכל משתמש רואה את הרשומה של עצמו
     match /users/{email} {
       allow read: if isAdmin() || (verified() && email == em());

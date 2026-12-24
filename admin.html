@@ -72,7 +72,7 @@ small.mut{color:var(--mut)}
 </section>
 
 <section id="app" class="hide">
- <div class="tabs"><button data-t="plan" class="on">תוכנית ימים</button><button data-t="routes">מסלולים</button><button data-t="users" id="tabUsers" class="hide">משתמשים</button></div>
+ <div class="tabs"><button data-t="plan" class="on">תוכנית ימים</button><button data-t="routes">מסלולים</button><button data-t="people">משתתפים</button><button data-t="users" id="tabUsers" class="hide">משתמשים</button></div>
 
  <div id="t-plan" class="card">
   <h2>עריכת תוכנית היום</h2>
@@ -102,6 +102,13 @@ small.mut{color:var(--mut)}
   <div class="row" style="margin-top:12px"><button id="rcalc">חשב מסלולים</button><span id="rstate"></span></div>
   <div id="ralts" class="cards" style="margin-top:14px"></div>
   <div id="amap"></div>
+ </div>
+
+ <div id="t-people" class="card hide">
+  <h2>משתתפים</h2>
+  <p><small class="mut">מוסיפים את חברי הקבוצה בלי יוזר ובלי סיסמה. הם מופיעים באתר בחלק "הקבוצה", ובהמשך יקבלו אזור אישי. רק העורכים משנים כאן.</small></p>
+  <div id="ppl"></div>
+  <div class="row"><button class="alt" id="paddp">+ משתתף</button><button id="psavep">שמור משתתפים</button></div><div id="ppmsg"></div>
  </div>
 
  <div id="t-users" class="card hide">
@@ -148,11 +155,11 @@ async function boot(u){
  if(!ok){try{const s=await getDoc(doc(db,'users',u.email.toLowerCase()));ok=s.exists()&&s.data().role==='editor'}catch(e){}}
  if(!ok){show('noaccess');return}
  show('app');$('tabUsers').classList.toggle('hide',!isAdmin);
- if(!started){started=true;initPlan();initRoutes();if(isAdmin)initUsers()}
+ if(!started){started=true;initPlan();initPeople();initRoutes();if(isAdmin)initUsers()}
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
- ['plan','routes','users'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
+ ['plan','routes','people','users'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
  if(b.dataset.t==='routes'&&AM)setTimeout(()=>AM.invalidateSize(),100);
 });
 const dayBtns=(el,cur,fn)=>{$(el).innerHTML=DAYS.map(d=>`<button data-n="${d.n}" class="${d.n===cur?'on':''}">${d.n}.1 ${d.w}</button>`).join('');$(el).onclick=e=>{const n=e.target.dataset.n;if(n){fn(+n);[...$(el).children].forEach(c=>c.classList.toggle('on',c.dataset.n===n))}}};
@@ -255,6 +262,26 @@ $('ralts').onclick=e=>{
   syncSegs();RSEGS.push(s);RDIRTY=true;drawSegs();STOPS=[];$('rlabel').value='';drawStops();
   msg('rmsg','המקטע נוסף לרשימה. לחץ "שמור מסלולי יום" כדי לפרסם.','ok');window.scrollTo({top:$('rsegs').offsetTop-80,behavior:'smooth'})}
 };
+
+/* ---------- people ---------- */
+let PPL=[],PDIRTY=false;
+function initPeople(){
+ onSnapshot(collection(db,'people'),s=>{if(PDIRTY)return;PPL=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));drawPpl()});
+}
+function drawPpl(){
+ $('ppl').innerHTML=PPL.length?PPL.map((p,i)=>`<div class="slot" style="grid-template-columns:1fr 1fr 1fr 1fr auto" data-i="${i}"><input class="pn" value="${esc(p.n)}" placeholder="שם"><input class="pk" value="${esc(p.k)}" placeholder="כינוי"><input class="pr" value="${esc(p.r)}" placeholder="תפקיד"><input class="pq" value="${esc(p.q)}" placeholder="סלוגן"><div class="row"><button class="alt" data-a="up">↑</button><button class="alt" data-a="dn">↓</button><button class="alt red" data-a="del">✕</button></div></div>`).join(''):'<p><small class="mut">עוד אין משתתפים. האתר מציג את ברירת המחדל.</small></p>';
+}
+function syncPpl(){document.querySelectorAll('#ppl .slot').forEach((r,i)=>{Object.assign(PPL[i],{n:r.querySelector('.pn').value.trim(),k:r.querySelector('.pk').value.trim(),r:r.querySelector('.pr').value.trim(),q:r.querySelector('.pq').value.trim()})})}
+$('ppl').oninput=()=>{PDIRTY=true};
+$('paddp').onclick=()=>{syncPpl();PPL.push({id:crypto.randomUUID().replace(/-/g,'').slice(0,12),n:'',k:'',r:'',q:'',isNew:true});PDIRTY=true;drawPpl()};
+$('ppl').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;syncPpl();const i=+e.target.closest('.slot').dataset.i;
+ if(a==='del'){if(!confirm('להסיר את '+(PPL[i].n||'המשתתף')+'?'))return;
+  if(!PPL[i].isNew){try{await deleteDoc(doc(db,'people',PPL[i].id))}catch(x){return msg('ppmsg',eText(x),'err')}}PPL.splice(i,1)}
+ else if(a==='up'&&i>0)[PPL[i-1],PPL[i]]=[PPL[i],PPL[i-1]];else if(a==='dn'&&i<PPL.length-1)[PPL[i+1],PPL[i]]=[PPL[i],PPL[i+1]];
+ PDIRTY=true;drawPpl()};
+$('psavep').onclick=async()=>{try{syncPpl();
+ await Promise.all(PPL.filter(p=>p.n).map((p,i)=>setDoc(doc(db,'people',p.id),{n:p.n,k:p.k||'',r:p.r||'',q:p.q||'',ord:i})));
+ PPL=PPL.filter(p=>p.n);PPL.forEach(p=>delete p.isNew);PDIRTY=false;drawPpl();msg('ppmsg','נשמר. האתר מתעדכן בזמן אמת.','ok')}catch(e){msg('ppmsg',eText(e),'err')}};
 
 /* ---------- users ---------- */
 function initUsers(){

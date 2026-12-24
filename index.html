@@ -491,7 +491,13 @@ teamGrid.innerHTML=crew.map((c,i)=>`<div class="p"><div class="av" style="backgr
 <input class="nk" value="${c.k}" placeholder="כינוי" data-i="${i}" data-f="k" aria-label="כינוי">
 <input value="${c.r}" placeholder="תפקיד" data-i="${i}" data-f="r" aria-label="תפקיד">
 <input value="${c.q}" placeholder="סלוגן אישי" data-i="${i}" data-f="q" aria-label="סלוגן"></div>`).join('');
-teamGrid.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){crew[t.dataset.i][t.dataset.f]=t.value;localStorage.setItem('ski_crew',JSON.stringify(crew));window.fbSaveCrew&&window.fbSaveCrew(crew)}});
+const crewHTML0=teamGrid.innerHTML;
+window.applyPeople=function(list){
+ if(!list||!list.length){teamGrid.innerHTML=crewHTML0;teamGrid.dataset.ppl='';return}
+ const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ teamGrid.dataset.ppl='1';
+ teamGrid.innerHTML=list.map((c,i)=>`<div class="p"><div class="av" style="background:${colors[i%colors.length]}">${i+1}</div><input class="nm" value="${e(c.n)}" readonly aria-label="שם"><input class="nk" value="${e(c.k)}" readonly placeholder="" aria-label="כינוי"><input value="${e(c.r)}" readonly aria-label="תפקיד"><input value="${e(c.q)}" readonly aria-label="סלוגן"></div>`).join('')};
+teamGrid.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&!teamGrid.dataset.ppl){crew[t.dataset.i][t.dataset.f]=t.value;localStorage.setItem('ski_crew',JSON.stringify(crew));window.fbSaveCrew&&window.fbSaveCrew(crew)}});
 
 /* ---------- packing ---------- */
 const PACK={'🧥 ביגוד':['מעיל סקי','מכנסי סקי','שכבה תרמית עליונה ותחתונה','גרביים לסקי (3 זוגות)','כפפות + כפפות רזרבה','כובע צמר ו-Buff'],
@@ -773,6 +779,7 @@ try{
  window.fbAddSong=t=>addDoc(collection(db,'songs'),{t,ts:serverTimestamp()}).catch(()=>{});
  onSnapshot(query(collection(db,'songs'),orderBy('ts')),s=>{window.sharedSongs=s.docs.map(d=>d.data().t);plRender()},()=>{window.fbAddSong=null;window.sharedSongs=null});
  onSnapshot(collection(db,'plan'),s=>{const p={};s.forEach(d=>{p[d.id]=d.data()});window.applyPlan&&window.applyPlan(p)},()=>{});
+ onSnapshot(collection(db,'people'),s=>{window.applyPeople&&window.applyPeople(s.docs.map(d=>d.data()).sort((a,b)=>(a.ord||0)-(b.ord||0)))},()=>{});
  onSnapshot(collection(db,'routes'),s=>{const p={};s.forEach(d=>{p[d.id]=d.data()});window.applyRoutes&&window.applyRoutes(p)},()=>{});
  let t;window.fbSaveCrew=c=>{clearTimeout(t);t=setTimeout(()=>setDoc(doc(db,'trip','crew'),{list:c}).catch(()=>{}),600)};
  onSnapshot(doc(db,'trip','crew'),s=>{
