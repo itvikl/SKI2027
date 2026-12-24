@@ -44,11 +44,12 @@ button.alt{background:#1b3553;color:var(--txt);font-weight:700}
  <div class="row" style="margin-top:14px"><button id="login">כניסה</button><button class="alt" id="reg">הרשמה ראשונה</button><button class="alt" id="forgot">שכחתי סיסמה</button></div>
  <div id="amsg"></div>
  <p style="margin:14px 0 0"><a class="go" href="index.html" style="display:inline-block">🏔️ כניסה לאתר בלי להתחבר</a></p>
- <p class="mut" style="font-size:13px">בפעם הראשונה: לוחצים "הרשמה ראשונה" עם האימייל שמסרת לאדמין, ובוחרים סיסמה.</p>
+ <p class="mut" style="font-size:13px">בפעם הראשונה: כותבים אימייל, בוחרים סיסמה ולוחצים "הרשמה ראשונה". לא צריך אישור של אף אחד.</p>
 </section>
 
-<section id="nolink" class="card hide" style="max-width:520px;margin:30px auto">
- <h2>האימייל עוד לא משויך למשתתף</h2><p>בקש מהאדמין לשייך את האימייל שלך לשם שלך באזור הניהול, ואז רענן את הדף.</p>
+<section id="nolink" class="card hide" style="max-width:440px;margin:30px auto">
+ <h2>איך קוראים לך?</h2><p class="mut" style="margin-top:0">השם יופיע ברשימה שלך ובמעקב של האדמין.</p>
+ <form id="nform" class="row"><input id="nin" type="text" maxlength="40" placeholder="השם שלך" style="flex:1;min-width:180px"><button>המשך</button></form>
 </section>
 
 <section id="app" class="hide">
@@ -88,23 +89,23 @@ $('reg').onclick=async()=>{try{msg('amsg','');await createUserWithEmailAndPasswo
 $('forgot').onclick=async()=>{const m=$('em').value.trim();if(!m)return msg('amsg','כתוב קודם את האימייל','err');try{await sendPasswordResetEmail(auth,m);msg('amsg','נשלח מייל לאיפוס סיסמה','ok')}catch(e){msg('amsg',eText(e),'err')}};
 $('out').onclick=()=>signOut(auth);
 const show=id=>['auth','nolink','app'].forEach(x=>$(x).classList.toggle('hide',x!==id));
-let pid=null,cats=PACK_DEFAULT,done={},extra=[],unsub=[];
+let pid=null,uemail='',uname='',cats=PACK_DEFAULT,done={},extra=[],unsub=[];
 onAuthStateChanged(auth,async u=>{
  unsub.forEach(f=>f());unsub=[];
  $('who').textContent=u?u.email:'';$('out').classList.toggle('hide',!u);
  if(!u){show('auth');return}
- try{
-  const l=await getDoc(doc(db,'links',u.email.toLowerCase()));
-  if(!l.exists()){show('nolink');return}
-  pid=l.data().pid;
-  const p=await getDoc(doc(db,'people',pid));
-  $('hello').textContent='שלום '+((p.exists()&&p.data().n)||'');
-  $('sub').textContent=p.exists()&&p.data().k?'"'+p.data().k+'"':'';
- }catch(e){show('nolink');return}
+ pid=u.uid;uemail=u.email;
+ try{const s=await getDoc(doc(db,'checks',pid));const d=s.data()||{};uname=d.name||'';done=d.done||{};extra=d.extra||[]}catch(e){msg('amsg',eText(e),'err');show('auth');return}
+ if(!uname){show('nolink');return}
+ start();
+});
+function start(){
+ $('hello').textContent='שלום '+uname;$('sub').textContent='';
  show('app');
  unsub.push(onSnapshot(doc(db,'trip','pack'),s=>{const d=s.data();cats=d&&d.cats&&d.cats.length?d.cats:PACK_DEFAULT;draw()},()=>{}));
  unsub.push(onSnapshot(doc(db,'checks',pid),s=>{const d=s.data()||{};if(!window.__busy){done=d.done||{};extra=d.extra||[];draw()}},()=>{}));
-});
+}
+$('nform').onsubmit=async e=>{e.preventDefault();const n=$('nin').value.trim();if(!n)return;uname=n.slice(0,40);try{await setDoc(doc(db,'checks',pid),{name:uname,email:uemail,done,extra});start()}catch(x){uname='';msg('amsg',eText(x),'err')}};
 function draw(){
  $('list').innerHTML=cats.map(c=>`<div class="box"><h3>${esc(c.n)}</h3>${c.items.map(t=>{const k=itemKey(t);return `<label class="${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div>`).join('');
  $('extra').innerHTML=extra.length?extra.map((x,i)=>`<label class="${x.d?'done':''}"><input type="checkbox" data-x="${i}" ${x.d?'checked':''}><span>${esc(x.t)}</span><button class="x" data-del="${i}" title="מחיקה">✕</button></label>`).join(''):'<span class="mut">עוד לא הוספת כלום.</span>';
@@ -115,7 +116,7 @@ function draw(){
 }
 let tm;async function save(){
  window.__busy=true;clearTimeout(tm);
- tm=setTimeout(async()=>{try{await setDoc(doc(db,'checks',pid),{done,extra});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__busy=false},400);
+ tm=setTimeout(async()=>{try{await setDoc(doc(db,'checks',pid),{name:uname,email:uemail,done,extra});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__busy=false},400);
 }
 $('list').onchange=e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];draw();save()};
 $('extra').onchange=e=>{const i=e.target.dataset.x;if(i===undefined)return;extra[+i].d=e.target.checked;draw();save()};
