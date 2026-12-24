@@ -1,3 +1,4 @@
+import {ASK_EVENT} from '../lib/assistantBus'
 import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent} from 'react'
 import {fetchSkipub, useTrip} from '../data/TripContext'
 import {createEngine, type Reply} from '../lib/engine'
@@ -105,6 +106,15 @@ export default function Assistant() {
       })
     }
   }, [open, push])
+
+  useEffect(() => {
+    const on = (e: Event) => {
+      setOpen(true)
+      void ask((e as CustomEvent<string>).detail)
+    }
+    addEventListener(ASK_EVENT, on)
+    return () => removeEventListener(ASK_EVENT, on)
+  }, [ask])
 
   useEffect(() => {
     logRef.current?.scrollTo({top: logRef.current.scrollHeight})

@@ -24,6 +24,8 @@ export interface Person {
   r?: string
   q?: string
   ord?: number
+  /** Avatar as a data:image/jpeg;base64 URL, set from the admin. */
+  p?: string
 }
 
 export interface Loc {
@@ -70,9 +72,16 @@ export interface Me {
   email: string
 }
 
+export interface Profile {
+  lvl: 'beg' | 'mid' | 'adv'
+  gear: 'own' | 'rent'
+  off: boolean
+}
+
 export interface Checks {
   done?: Record<string, boolean>
   extra?: { t: string; d: boolean }[]
+  prof?: Profile
 }
 
 export interface Notice {

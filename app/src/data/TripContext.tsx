@@ -1,5 +1,5 @@
 import {createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode} from 'react'
-import {onAuthStateChanged} from 'firebase/auth'
+import {onAuthStateChanged, type User} from 'firebase/auth'
 import {collection, doc, getDoc, getDocs, onSnapshot, type DocumentData, type Unsubscribe} from 'firebase/firestore'
 import {auth, db} from '../lib/firebase'
 import {DAYS_DEFAULT} from '../lib/plan'
@@ -7,7 +7,12 @@ import {strip} from '../lib/text'
 import type {Checks, Day, Expense, Loc, Me, Notice, PackCat, Person, Poll, Votes} from '../lib/types'
 import type {EngineState} from '../lib/engine'
 
+export type AuthStatus = 'loading' | 'out' | 'invited' | 'not-invited' | 'error'
+
 export interface TripValue {
+  /** Firebase user, and whether their e-mail is on the invite list (only invited users get private data). */
+  user: User | null
+  authStatus: AuthStatus
   /** Mutable snapshot read by the assistant engine. Read it, never render from it directly. */
   state: EngineState
   /** Changes whenever state changes, so components can re-render or refresh live answers. */
@@ -31,6 +36,7 @@ export function TripProvider({children}: {children: ReactNode}) {
   const state = useRef<EngineState>({days: defaultDays(), people: [], loc: {}, me: null, pack: null, checks: null, exps: [], polls: [], votes: []})
   const [rev, setRev] = useState(0)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [session, setSession] = useState<{user: User | null; status: AuthStatus}>({user: null, status: 'loading'})
   const bump = () => setRev((r) => r + 1)
 
   useEffect(() => {
@@ -93,16 +99,18 @@ export function TripProvider({children}: {children: ReactNode}) {
         const mine = ++seq
         stopPriv()
         bump()
-        if (!u?.email) return
+        if (!u?.email) return setSession({user: null, status: 'out'})
         let me: Me
         try {
           const inv = await getDoc(doc(db, 'invites', u.email.toLowerCase()))
-          if (!inv.exists() || mine !== seq) return
+          if (mine !== seq) return
+          if (!inv.exists()) return setSession({user: u, status: 'not-invited'})
           me = {uid: u.uid, pid: inv.data().pid, name: inv.data().name ?? '', email: u.email}
         } catch {
-          return
+          return setSession({user: u, status: 'error'})
         }
         s.me = me
+        setSession({user: u, status: 'invited'})
         const col = (name: string, fn: (docs: {id: string; data(): DocumentData}[]) => void) =>
           priv.push(onSnapshot(collection(db, name), (snap) => (fn(snap.docs), bump()), err))
         col('loc', (docs) => {
@@ -127,8 +135,8 @@ export function TripProvider({children}: {children: ReactNode}) {
   }, [])
 
   const value = useMemo<TripValue>(
-    () => ({state: state.current, rev, notice, days: Object.values(state.current.days).sort((a, b) => a.n - b.n)}),
-    [rev, notice],
+    () => ({user: session.user, authStatus: session.status, state: state.current, rev, notice, days: Object.values(state.current.days).sort((a, b) => a.n - b.n)}),
+    [rev, notice, session],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
