@@ -59,3 +59,39 @@ self.addEventListener('fetch', (e) => {
     )
   }
 })
+
+/* ---- Push notifications (Firebase Cloud Messaging web push) ---- */
+self.addEventListener('push', (e) => {
+  let p = {}
+  try {
+    p = e.data ? e.data.json() : {}
+  } catch {
+    /* not JSON */
+  }
+  const n = p.notification || {}
+  const d = p.data || {}
+  const title = n.title || d.title || 'ואל טורנס 2027'
+  e.waitUntil(
+    self.registration.showNotification(title, {
+      body: n.body || d.body || '',
+      icon: '/img/icon-192.png',
+      badge: '/img/icon-192.png',
+      tag: d.tag || 'ski2027',
+      data: {url: d.url || '/'},
+      requireInteraction: d.kind === 'sos',
+      dir: 'rtl',
+      lang: 'he',
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const url = (e.notification.data && e.notification.data.url) || '/'
+  e.waitUntil(
+    self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((cs) => {
+      for (const c of cs) if ('focus' in c) return c.navigate(url).then(() => c.focus())
+      return self.clients.openWindow(url)
+    }),
+  )
+})

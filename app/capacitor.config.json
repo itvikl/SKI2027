@@ -1,0 +1,13 @@
+{
+  "appId": "com.ski2027.app",
+  "appName": "Val Thorens 2027",
+  "webDir": "dist",
+  "server": {
+    "url": "https://ski2027-app.web.app",
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "useLegacyBridge": true
+  }
+}

@@ -92,6 +92,13 @@ service cloud.firestore {
         && request.resource.data.t is string && request.resource.data.t.size() <= 200;
     }
     // מיקום חי: רק מוזמנים קוראים, וכל אחד כותב רק את המסמך של עצמו
+    // מכשירים שאישרו התראות. רק הפונקציה בשרת קוראת אותם
+    match /fcm/{token} {
+      allow create, update: if invitedS() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','pid','ts','platform'])
+        && request.resource.data.pid is string && request.resource.data.ts is number;
+      allow delete: if invitedS() && resource.data.uid == request.auth.uid;
+    }
     match /loc/{uid} {
       allow read: if isEditor() || invitedS();
       allow create, update: if invitedS() && request.auth.uid == uid

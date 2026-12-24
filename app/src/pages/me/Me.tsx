@@ -10,6 +10,7 @@ import GalleryCard from './GalleryCard'
 import LocationCard from './LocationCard'
 import Login from './Login'
 import PackingCards from './PackingCards'
+import PushCard from './PushCard'
 import PollsCard from './PollsCard'
 import SkiCard from './SkiCard'
 import Welcome from './Welcome'
@@ -47,6 +48,7 @@ export default function Me() {
         <div className="jump">
           <a href="#c-loc">📍 מיקום</a><a href="#c-exp">💶 הוצאות</a><a href="#c-poll">🗳️ הצבעות</a><a href="#c-gal">📷 תמונות</a><a href="#c-ski">⛷️ יומן גלישה</a>
         </div>
+        <PushCard me={me} />
         <LocationCard />
         <ExpensesCard onMsg={onMsg} />
         <PollsCard onMsg={onMsg} />
