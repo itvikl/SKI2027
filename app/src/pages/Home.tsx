@@ -1,8 +1,19 @@
+import {useState} from 'react'
+import {Link} from 'react-router-dom'
 import Countdown from '../components/Countdown'
 import Forecast from '../components/Forecast'
 import Plan from '../components/Plan'
+import Crew from '../components/sections/Crew'
+import Pack from '../components/sections/Pack'
+import Playlist from '../components/sections/Playlist'
+import SkiBoard, {PersonModal, usePub} from '../components/sections/SkiBoard'
+import {Adrenaline, Night, Place, Reel, Shabbat, Teaser, Tips} from '../components/sections/Static'
+import './home-extra.css'
 
 export default function Home() {
+  const pub = usePub()
+  const [who, setWho] = useState<{pid: string; name: string} | null>(null)
+  const open = (pid: string, name: string) => setWho({pid, name})
   return (
     <>
       <header className="hero" id="top">
@@ -17,17 +28,24 @@ export default function Home() {
           7–14 בינואר 2027
         </div>
         <Countdown />
-        <a className="me-btn" href="/me.html">
+        <Link className="me-btn" to="/me">
           👤 אזור אישי
-        </a>
+        </Link>
       </header>
-      <div className="wrap" style={{paddingBottom: 0}}>
-        <div className="banner">
-          🚧 זו גרסת ה-React החדשה של האתר, בבנייה. כבר כאן: התוכנית, התחזית והעוזר. המפה, האזור האישי והאדמין עדיין באתר הקיים.
-        </div>
-      </div>
+      <Place />
+      <SkiBoard data={pub} onOpen={open} />
       <Plan />
+      <Shabbat />
+      <Night />
+      <Teaser />
       <Forecast />
+      <Reel />
+      <Adrenaline />
+      <Playlist />
+      <Crew onOpen={open} />
+      <Pack />
+      <Tips />
+      {who && <PersonModal data={pub} pid={who.pid} name={who.name} onClose={() => setWho(null)} />}
     </>
   )
 }

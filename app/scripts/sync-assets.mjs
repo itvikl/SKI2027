@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..', '..')
 const pub = resolve(here, '..', 'public')
 mkdirSync(pub, {recursive: true})
-for (const dir of ['img', 'data']) {
+for (const dir of ['img', 'data', 'vid']) {
   if (existsSync(resolve(root, dir))) cpSync(resolve(root, dir), resolve(pub, dir), {recursive: true})
 }
 console.log('assets synced')

@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import {useEffect, useState} from 'react'
 import {useTrip} from '../data/TripContext'
 import {loadWeather, tripDay, advice, type WeatherData} from '../lib/wx'
@@ -56,6 +57,9 @@ export default function Plan() {
                 <b>הערות:</b> {d.notes}
               </div>
             )}
+            <Link className="chip on" to={`/map?day=${d.n}`} style={{marginTop: 10, display: 'inline-block', textDecoration: 'none'}}>
+              🗺️ המסלול המדויק על המפה
+            </Link>
             {d.slots.map(([t, x], i) => (
               <div className="slot" key={i}>
                 <time>{t}</time>

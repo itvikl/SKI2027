@@ -1,11 +1,13 @@
+import {lazy, Suspense} from 'react'
 import {BrowserRouter, NavLink, Route, Routes} from 'react-router-dom'
 import Assistant from './components/Assistant'
 import {TripProvider} from './data/TripContext'
 import Home from './pages/Home'
-import MapPage from './pages/map/MapPage'
-import Admin from './pages/admin/Admin'
-import Me from './pages/me/Me'
 import {ShareProvider} from './data/ShareContext'
+
+const Admin = lazy(() => import('./pages/admin/Admin'))
+const MapPage = lazy(() => import('./pages/map/MapPage'))
+const Me = lazy(() => import('./pages/me/Me'))
 
 export default function App() {
   return (
@@ -20,6 +22,7 @@ export default function App() {
           <NavLink className="me" to="/me">אזור אישי</NavLink>
         </nav>
         <main>
+          <Suspense fallback={<p style={{textAlign: 'center', marginTop: 60}}>טוען...</p>}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/map" element={<MapPage />} />
@@ -27,6 +30,7 @@ export default function App() {
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<Home />} />
           </Routes>
+          </Suspense>
         </main>
         <footer>ואל טורנס 2027 · 7–14 בינואר</footer>
         <Assistant />
