@@ -3,6 +3,7 @@ import Assistant from './components/Assistant'
 import {TripProvider} from './data/TripContext'
 import Home from './pages/Home'
 import Legacy from './pages/Legacy'
+import MapPage from './pages/map/MapPage'
 import Me from './pages/me/Me'
 import {ShareProvider} from './data/ShareContext'
 
@@ -21,7 +22,7 @@ export default function App() {
         <main>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/map" element={<Legacy title="מפת המסלולים" href="/index.html#map" />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="/me" element={<Me />} />
             <Route path="/admin" element={<Legacy title="ניהול" href="/admin.html" />} />
             <Route path="*" element={<Home />} />
