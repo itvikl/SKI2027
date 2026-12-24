@@ -58,11 +58,11 @@ describe('location sharing throttle', () => {
   it('writes the first fix', () => expect(shouldWrite({lastWriteAt: 0, lastPos: null, sosOn: false}, here, 1000)).toBe(true))
   it('skips small moves and quick updates', () => {
     expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: false}, near, 100e3)).toBe(false)
-    expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: false}, far, 30e3)).toBe(false)
+    expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: false}, far, 10e3)).toBe(false)
   })
-  it('writes after 90 s and 30 m', () => expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: false}, far, 100e3)).toBe(true))
-  it('sends a heartbeat every 5 minutes', () => expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: false}, near, 301e3)).toBe(true))
-  it('writes every 30 s during an SOS', () => expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: true}, near, 31e3)).toBe(true))
+  it('writes after 20 s and 15 m', () => expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: false}, far, 25e3)).toBe(true))
+  it('sends a heartbeat every 2 minutes', () => expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: false}, near, 121e3)).toBe(true))
+  it('writes every 15 s during an SOS', () => expect(shouldWrite({lastWriteAt: 0, lastPos: here, sosOn: true}, near, 16e3)).toBe(true))
 })
 
 describe('packing suggestions', () => {

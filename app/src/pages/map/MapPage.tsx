@@ -6,6 +6,7 @@ import {collection, onSnapshot} from 'firebase/firestore'
 import {db} from '../../lib/firebase'
 import {bearing as brg, hav} from '../../lib/geo'
 import {COL, DAYSMAP, DN, ICON, LT, parseOverrides, type RoutesByDay, type Trail, type Venue} from './data'
+import Friends from './Friends'
 import './map.css'
 
 const divIcon = (html: string, size: number) => L.divIcon({className: '', html, iconSize: [size, size]})
@@ -30,6 +31,8 @@ export default function MapPage() {
   const routeLayer = useRef<L.LayerGroup | null>(null)
   const marks = useRef<Record<string, L.Marker>>({})
   const [ready, setReady] = useState(false)
+  const [host, setHost] = useState<HTMLDivElement | null>(null)
+  const [mapObj, setMapObj] = useState<L.Map | null>(null)
 
   const routes = useMemo(() => ({...base, ...over}), [base, over])
   const segs = routes[day] ?? []
@@ -40,6 +43,7 @@ export default function MapPage() {
     if (!el.current) return
     const m = L.map(el.current, {zoomControl: true, scrollWheelZoom: false}).setView([45.3, 6.58], 13)
     map.current = m
+    setMapObj(m)
     L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 17, attribution: '© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)'}).addTo(m)
     routeLayer.current = L.layerGroup().addTo(m)
     const poiLayer = L.layerGroup().addTo(m)
@@ -76,6 +80,7 @@ export default function MapPage() {
       alive = false
       m.remove()
       map.current = null
+      setMapObj(null)
       marks.current = {}
     }
   }, [])
@@ -156,7 +161,9 @@ export default function MapPage() {
             ))}
           </div>
         )}
+        <Friends map={mapObj} host={host} />
         <div ref={el} id="lmap" dir="ltr" role="region" aria-label="מפת מסלולי סקי" />
+        <div ref={setHost} />
         <div className="legend">
           {(['g', 'b', 'r', 'k'] as const).map((d) => <span key={d}><i style={{background: COL[d]}} />{DN[d]}</span>)}
           <span><i className="lf" />רכבל/מעלית</span>
