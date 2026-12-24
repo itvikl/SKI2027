@@ -47,13 +47,34 @@ service cloud.firestore {
       allow create, update: if isEditor() && request.resource.data.keys().hasOnly(['cats']);
       allow delete: if isEditor();
     }
-    // סימוני הציוד האישיים: כל משתמש מחובר כותב רק את המסמך של עצמו, העורכים קוראים הכול
+    // הזמנות: אימייל מותר לכל משתתף. כל אחד יכול לבדוק אימייל בודד (כדי להירשם), רק עורכים רואים את הרשימה
+    match /invites/{email} {
+      allow get: if true;
+      allow list: if isEditor();
+      allow create, update: if isEditor() && request.resource.data.keys().hasOnly(['pid','name']);
+      allow delete: if isEditor();
+    }
+    // סימוני הציוד האישיים: רק משתמש מחובר שהאימייל שלו הוזמן, ורק במסמך של עצמו. עורכים קוראים הכול
     match /checks/{uid} {
-      allow read: if isEditor() || (request.auth != null && request.auth.uid == uid);
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','email','done','extra'])
+      function invited() { return request.auth != null && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/invites/$(em())); }
+      allow read: if isEditor() || (invited() && request.auth.uid == uid);
+      allow create, update: if invited() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','pid','email','done','extra'])
+        && request.resource.data.email.lower() == em()
         && request.resource.data.name is string && request.resource.data.name.size() <= 40
         && request.resource.data.extra.size() <= 60;
+    }
+    // יומן גלישה אישי: רק המשתמש עצמו (מוזמן) במסמך שלו. עורכים קוראים
+    match /ski/{uid} {
+      function invitedS() { return request.auth != null && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/invites/$(em())); }
+      allow read: if isEditor() || (invitedS() && request.auth.uid == uid);
+      allow create, update: if invitedS() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','pid','email','days'])
+        && request.resource.data.email.lower() == em()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.days is map && request.resource.data.days.size() <= 40;
     }
     // רשימת העורכים: רק האדמין מנהל, וכל משתמש רואה את הרשומה של עצמו
     match /users/{email} {

@@ -19,6 +19,7 @@ input[type=email],input[type=password],input[type=text]{width:100%;background:#0
 button{background:var(--y);color:#111;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer}
 a.go{background:var(--y);color:#111;font-weight:800;text-decoration:none;border-radius:8px;padding:8px 16px}
 button.alt{background:#1b3553;color:var(--txt);font-weight:700}
+button.alt.on{background:#2a5584;outline:2px solid var(--y)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .msg{padding:10px 14px;border-radius:8px;margin:10px 0;background:#12304d}.msg.err{background:#4a1a1a}.msg.ok{background:#12402a}
 .hide{display:none!important}
@@ -30,6 +31,15 @@ button.alt{background:#1b3553;color:var(--txt);font-weight:700}
 .box label.done span{opacity:.55;text-decoration:line-through}
 .box h3{margin:0 0 6px;font-size:17px}
 .mut{color:var(--mut)}
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.sk div{background:#09182a;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.sk b{display:block;font-size:26px;color:var(--y)}.sk small{color:var(--mut)}
+.sk .lf b{color:var(--mut)}
+input[type=number],input[type=date]{background:#09182a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:10px 12px;font:inherit}
+.ent{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ent.lift{opacity:.6}.ent span:nth-child(2){flex:1}
+.dayrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.dayrow:hover{color:var(--y)}
 .x{margin-inline-start:auto;background:none;color:#ff8d84;padding:0 6px}
 </style>
 </head>
@@ -39,17 +49,31 @@ button.alt{background:#1b3553;color:var(--txt);font-weight:700}
 
 <section id="auth" class="card" style="max-width:440px;margin:30px auto">
  <h2>כניסה לאזור האישי</h2>
- <label>אימייל</label><input id="em" type="email" autocomplete="username" dir="ltr">
- <label>סיסמה (לפחות 6 תווים)</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
- <div class="row" style="margin-top:14px"><button id="login">כניסה</button><button class="alt" id="reg">הרשמה ראשונה</button><button class="alt" id="forgot">שכחתי סיסמה</button></div>
+ <div id="s1">
+  <label>האימייל שמסרת לאדמין</label><input id="em" type="email" autocomplete="username" dir="ltr">
+  <div class="row" style="margin-top:14px"><button id="next">המשך</button></div>
+ </div>
+ <div id="s2" class="hide">
+  <p id="hi" style="margin:0 0 8px;font-weight:800"></p>
+  <div class="row" style="margin-bottom:8px"><button class="alt" id="tLogin">כבר נרשמתי</button><button class="alt" id="tFirst">פעם ראשונה</button></div>
+  <div id="pLogin">
+   <label>סיסמה</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
+   <div class="row" style="margin-top:14px"><button id="login">כניסה</button><button class="alt" id="forgot">שכחתי סיסמה</button></div>
+  </div>
+  <div id="pFirst" class="hide">
+   <p class="mut" style="margin:0">בחר סיסמה לעצמך (לפחות 6 תווים). בפעם הבאה תכנס איתה.</p>
+   <label>סיסמה חדשה</label><input id="pw1" type="password" autocomplete="new-password" dir="ltr">
+   <label>חזרה על הסיסמה</label><input id="pw2" type="password" autocomplete="new-password" dir="ltr">
+   <div class="row" style="margin-top:14px"><button id="reg">קבע סיסמה וכנס</button></div>
+  </div>
+  <p style="margin:12px 0 0"><a href="#" id="back" class="mut">להחליף אימייל</a></p>
+ </div>
  <div id="amsg"></div>
  <p style="margin:14px 0 0"><a class="go" href="index.html" style="display:inline-block">🏔️ כניסה לאתר בלי להתחבר</a></p>
- <p class="mut" style="font-size:13px">בפעם הראשונה: כותבים אימייל, בוחרים סיסמה ולוחצים "הרשמה ראשונה". לא צריך אישור של אף אחד.</p>
 </section>
 
-<section id="nolink" class="card hide" style="max-width:440px;margin:30px auto">
- <h2>איך קוראים לך?</h2><p class="mut" style="margin-top:0">השם יופיע ברשימה שלך ובמעקב של האדמין.</p>
- <form id="nform" class="row"><input id="nin" type="text" maxlength="40" placeholder="השם שלך" style="flex:1;min-width:180px"><button>המשך</button></form>
+<section id="nolink" class="card hide" style="max-width:520px;margin:30px auto">
+ <h2>האימייל הזה לא ברשימה</h2><p>הכניסה פתוחה רק למשתתפים שהאדמין הוסיף עם האימייל שלהם. בדוק שהתחברת עם האימייל הנכון, או בקש מהאדמין להוסיף אותו.</p>
 </section>
 
 <section id="app" class="hide">
@@ -65,6 +89,21 @@ button.alt{background:#1b3553;color:var(--txt);font-weight:700}
   <p class="mut" style="margin-top:0">מוסיפים דברים משלך לרשימה. הם נראים רק לך ולאדמין.</p>
   <div class="box" id="extra"></div>
   <form id="xform" class="row" style="margin-top:10px"><input id="xin" type="text" placeholder="למשל: תרמיל קטן, נעלי הליכה..." maxlength="60" style="flex:1;min-width:200px"><button>הוסף</button></form>
+ </div>
+ <div class="card">
+  <h2>⛷️ יומן גלישה</h2>
+  <p class="mut" style="margin-top:0">מוסיפים ירידות ומעליות. הסיכום סופר <b>רק ירידות</b> בקילומטר גלישה. מעליות נרשמות בנפרד ולא נכנסות לסכום. אפשר לראות את אורך כל ריצה ומעלית ביום במסלול באתר.</p>
+  <form id="sform" class="row">
+   <input id="sdate" type="date" required>
+   <button type="button" class="alt on" id="tRun">⛷️ ירידה</button><button type="button" class="alt" id="tLift">🚠 מעלית</button>
+   <input id="skm" type="number" step="0.1" min="0.1" max="30" placeholder='ק"מ' required style="width:90px">
+   <input id="sname" type="text" placeholder="שם (לא חובה)" maxlength="40" style="flex:1;min-width:120px">
+   <button>הוסף</button>
+  </form>
+  <div id="sday"></div>
+  <h2 style="margin-top:18px">סיכום הטיול</h2>
+  <div id="stotal"></div>
+  <div id="sdays"></div>
  </div>
  <div id="smsg"></div>
  <p style="text-align:center"><a class="go" href="index.html" style="display:inline-block;font-size:18px;padding:12px 28px">🏔️ כניסה לאתר</a></p>
@@ -83,29 +122,47 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const msg=(el,t,k)=>{$(el).innerHTML=t?`<div class="msg ${k||''}">${esc(t)}</div>`:''};
 const ERR={'auth/invalid-credential':'אימייל או סיסמה שגויים','auth/wrong-password':'סיסמה שגויה','auth/user-not-found':'אין משתמש כזה','auth/email-already-in-use':'האימייל כבר רשום. נסה "כניסה" או "שכחתי סיסמה"','auth/weak-password':'הסיסמה חלשה, לפחות 6 תווים','auth/invalid-email':'אימייל לא תקין','auth/operation-not-allowed':'הכניסה באימייל לא מופעלת','auth/too-many-requests':'יותר מדי ניסיונות, נסה שוב עוד כמה דקות','permission-denied':'אין הרשאה'};
 const eText=e=>ERR[e.code]||('שגיאה: '+(e.code||e.message));
-const creds=()=>[$('em').value.trim(),$('pw').value];
-$('login').onclick=async()=>{try{msg('amsg','');await signInWithEmailAndPassword(auth,...creds())}catch(e){msg('amsg',eText(e),'err')}};
-$('reg').onclick=async()=>{try{msg('amsg','');await createUserWithEmailAndPassword(auth,...creds())}catch(e){msg('amsg',eText(e),'err')}};
-$('forgot').onclick=async()=>{const m=$('em').value.trim();if(!m)return msg('amsg','כתוב קודם את האימייל','err');try{await sendPasswordResetEmail(auth,m);msg('amsg','נשלח מייל לאיפוס סיסמה','ok')}catch(e){msg('amsg',eText(e),'err')}};
+let em='';
+const mode=first=>{$('pLogin').classList.toggle('hide',first);$('pFirst').classList.toggle('hide',!first);$('tLogin').classList.toggle('on',!first);$('tFirst').classList.toggle('on',first);msg('amsg','')};
+$('tLogin').onclick=()=>mode(false);$('tFirst').onclick=()=>mode(true);
+$('back').onclick=e=>{e.preventDefault();$('s1').classList.remove('hide');$('s2').classList.add('hide');msg('amsg','')};
+$('next').onclick=async()=>{try{msg('amsg','');em=$('em').value.trim().toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(em))return msg('amsg','כתוב אימייל תקין','err');
+ const inv=await getDoc(doc(db,'invites',em));
+ if(!inv.exists())return msg('amsg','האימייל הזה לא ברשימת המשתתפים. בקש מהאדמין להוסיף אותו.','err');
+ $('hi').textContent='שלום '+(inv.data().name||'');$('s1').classList.add('hide');$('s2').classList.remove('hide');mode(false);
+}catch(e){msg('amsg',eText(e),'err')}};
+$('em').addEventListener('keydown',e=>{if(e.key==='Enter')$('next').click()});
+$('login').onclick=async()=>{try{msg('amsg','');await signInWithEmailAndPassword(auth,em,$('pw').value)}catch(e){msg('amsg',eText(e)+(e.code==='auth/invalid-credential'?'. אם זו הפעם הראשונה שלך, לחץ "פעם ראשונה".':''),'err')}};
+$('reg').onclick=async()=>{try{msg('amsg','');
+ if($('pw1').value.length<6)return msg('amsg','הסיסמה קצרה מדי, לפחות 6 תווים','err');
+ if($('pw1').value!==$('pw2').value)return msg('amsg','הסיסמאות לא זהות','err');
+ await createUserWithEmailAndPassword(auth,em,$('pw1').value)}catch(e){msg('amsg',e.code==='auth/email-already-in-use'?'כבר נרשמת עם האימייל הזה. לחץ "כבר נרשמתי" וכנס עם הסיסמה, או "שכחתי סיסמה".':eText(e),'err')}};
+$('forgot').onclick=async()=>{try{await sendPasswordResetEmail(auth,em);msg('amsg','נשלח מייל לאיפוס סיסמה','ok')}catch(e){msg('amsg',eText(e),'err')}};
 $('out').onclick=()=>signOut(auth);
 const show=id=>['auth','nolink','app'].forEach(x=>$(x).classList.toggle('hide',x!==id));
-let pid=null,uemail='',uname='',cats=PACK_DEFAULT,done={},extra=[],unsub=[];
+let pid=null,uemail='',uname='',upid='',cats=PACK_DEFAULT,done={},extra=[],unsub=[],ski={},stype='run';
 onAuthStateChanged(auth,async u=>{
  unsub.forEach(f=>f());unsub=[];
  $('who').textContent=u?u.email:'';$('out').classList.toggle('hide',!u);
  if(!u){show('auth');return}
  pid=u.uid;uemail=u.email;
- try{const s=await getDoc(doc(db,'checks',pid));const d=s.data()||{};uname=d.name||'';done=d.done||{};extra=d.extra||[]}catch(e){msg('amsg',eText(e),'err');show('auth');return}
- if(!uname){show('nolink');return}
+ try{
+  const inv=await getDoc(doc(db,'invites',u.email.toLowerCase()));
+  if(!inv.exists()){show('nolink');return}
+  uname=inv.data().name||'';upid=inv.data().pid||'';
+  const s=await getDoc(doc(db,'checks',pid));const d=s.data()||{};done=d.done||{};extra=d.extra||[];
+  if(!s.exists())await setDoc(doc(db,'checks',pid),{name:uname,pid:upid,email:uemail,done,extra});
+ }catch(e){msg('amsg',eText(e),'err');show('auth');return}
  start();
 });
 function start(){
  $('hello').textContent='שלום '+uname;$('sub').textContent='';
  show('app');
  unsub.push(onSnapshot(doc(db,'trip','pack'),s=>{const d=s.data();cats=d&&d.cats&&d.cats.length?d.cats:PACK_DEFAULT;draw()},()=>{}));
+ unsub.push(onSnapshot(doc(db,'ski',pid),s=>{const d=s.data()||{};if(!window.__sbusy){ski=d.days||{};drawSki()}},()=>{}));
  unsub.push(onSnapshot(doc(db,'checks',pid),s=>{const d=s.data()||{};if(!window.__busy){done=d.done||{};extra=d.extra||[];draw()}},()=>{}));
 }
-$('nform').onsubmit=async e=>{e.preventDefault();const n=$('nin').value.trim();if(!n)return;uname=n.slice(0,40);try{await setDoc(doc(db,'checks',pid),{name:uname,email:uemail,done,extra});start()}catch(x){uname='';msg('amsg',eText(x),'err')}};
 function draw(){
  $('list').innerHTML=cats.map(c=>`<div class="box"><h3>${esc(c.n)}</h3>${c.items.map(t=>{const k=itemKey(t);return `<label class="${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div>`).join('');
  $('extra').innerHTML=extra.length?extra.map((x,i)=>`<label class="${x.d?'done':''}"><input type="checkbox" data-x="${i}" ${x.d?'checked':''}><span>${esc(x.t)}</span><button class="x" data-del="${i}" title="מחיקה">✕</button></label>`).join(''):'<span class="mut">עוד לא הוספת כלום.</span>';
@@ -116,12 +173,40 @@ function draw(){
 }
 let tm;async function save(){
  window.__busy=true;clearTimeout(tm);
- tm=setTimeout(async()=>{try{await setDoc(doc(db,'checks',pid),{name:uname,email:uemail,done,extra});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__busy=false},400);
+ tm=setTimeout(async()=>{try{await setDoc(doc(db,'checks',pid),{name:uname,pid:upid,email:uemail,done,extra});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__busy=false},400);
 }
 $('list').onchange=e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=true;else delete done[k];draw();save()};
 $('extra').onchange=e=>{const i=e.target.dataset.x;if(i===undefined)return;extra[+i].d=e.target.checked;draw();save()};
 $('extra').onclick=e=>{const i=e.target.dataset.del;if(i===undefined)return;extra.splice(+i,1);draw();save()};
 $('xform').onsubmit=e=>{e.preventDefault();const t=$('xin').value.trim();if(!t||extra.length>=60)return;extra.push({t:t.slice(0,60),d:false});$('xin').value='';draw();save()};
+
+// ---- יומן גלישה: ירידות נספרות, מעליות נרשמות בנפרד ולא נספרות ----
+const fmt=n=>(Math.round(n*10)/10).toFixed(1);
+const sum=a=>{const r=a.filter(e=>e.t==='run'),l=a.filter(e=>e.t==='lift');return{rk:r.reduce((x,e)=>x+e.km,0),rn:r.length,lk:l.reduce((x,e)=>x+e.km,0),ln:l.length}};
+const dlabel=d=>{const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y};
+const today=()=>{const t=new Date(),d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return d>='2027-01-07'&&d<='2027-01-17'?d:'2027-01-08'};
+$('sdate').value=today();$('sdate').min='2027-01-01';$('sdate').max='2027-02-28';
+const tcards=(s,t)=>`<div class="sk"><div><b>${fmt(s.rk)}</b><small>ק"מ גלישה</small></div><div><b>${s.rn}</b><small>ירידות</small></div><div class="lf"><b>${s.ln}</b><small>מעליות (לא נספרות)</small></div><div class="lf"><b>${fmt(s.lk)}</b><small>ק"מ מעליות (לא נספרים)</small></div></div>`;
+function drawSki(){
+ const d=$('sdate').value,list=ski[d]||[];
+ $('sday').innerHTML=(d?`<h3 style="margin:14px 0 4px">${dlabel(d)}</h3>`:'')+tcards(sum(list))+(list.length?list.map((e,i)=>`<div class="ent ${e.t}"><span>${e.t==='run'?'⛷️':'🚠'}</span><span>${esc(e.n||(e.t==='run'?'ירידה':'מעלית'))}</span><b>${fmt(e.km)} ק"מ</b><button class="x" data-sdel="${i}" title="מחיקה">✕</button></div>`).join(''):'<span class="mut">עוד לא נרשם כלום ביום הזה.</span>');
+ const days=Object.keys(ski).filter(k=>ski[k].length).sort();
+ const all=sum(days.flatMap(k=>ski[k]));
+ $('stotal').innerHTML=days.length?tcards(all):'<span class="mut">עדיין אין נתונים.</span>';
+ $('sdays').innerHTML=days.map(k=>{const s=sum(ski[k]);return `<div class="dayrow" data-d="${k}"><span>${dlabel(k)}</span><span><b>${fmt(s.rk)} ק"מ גלישה</b> <small class="mut">· ${s.rn} ירידות · ${s.ln} מעליות (לא נספרו)</small></span></div>`}).join('');
+}
+function saveSki(){
+ window.__sbusy=true;clearTimeout(window.__st);
+ window.__st=setTimeout(async()=>{try{await setDoc(doc(db,'ski',pid),{name:uname,pid:upid,email:uemail,days:ski});msg('smsg','')}catch(e){msg('smsg','לא הצלחנו לשמור: '+eText(e),'err')}window.__sbusy=false},400);
+}
+const setT=t=>{stype=t;$('tRun').classList.toggle('on',t==='run');$('tLift').classList.toggle('on',t==='lift')};
+$('tRun').onclick=()=>setT('run');$('tLift').onclick=()=>setT('lift');
+$('sdate').onchange=drawSki;
+$('sform').onsubmit=e=>{e.preventDefault();const d=$('sdate').value,km=Math.round(parseFloat($('skm').value)*10)/10;
+ if(!d||!(km>0)||km>30)return;const a=ski[d]=ski[d]||[];if(a.length>=60)return msg('smsg','יותר מדי רשומות ביום אחד','err');
+ const n=$('sname').value.trim().slice(0,40);a.push(n?{t:stype,km,n}:{t:stype,km});$('skm').value='';$('sname').value='';drawSki();saveSki()};
+$('sday').onclick=e=>{const i=e.target.dataset.sdel;if(i===undefined)return;const d=$('sdate').value;ski[d].splice(+i,1);if(!ski[d].length)delete ski[d];drawSki();saveSki()};
+$('sdays').onclick=e=>{const r=e.target.closest('.dayrow');if(r){$('sdate').value=r.dataset.d;drawSki()}};
 </script>
 </body>
 </html>

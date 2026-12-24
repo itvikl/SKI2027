@@ -106,7 +106,7 @@ small.mut{color:var(--mut)}
 
  <div id="t-people" class="card hide">
   <h2>משתתפים</h2>
-  <p><small class="mut">מוסיפים את חברי הקבוצה. הם מופיעים באתר בחלק "הקבוצה". כל אחד נרשם לבד ב-<a href="me.html">האזור האישי</a> (אימייל וסיסמה, בלי אישור), ומסמן שם מה הביא. את המעקב אחרי כולם רואים כאן למטה.</small></p>
+  <p><small class="mut">מוסיפים את חברי הקבוצה. הם מופיעים באתר בחלק "הקבוצה". כותבים לכל משתתף את האימייל שלו. רק מי שהאימייל שלו כאן יכול להירשם ב-<a href="me.html">האזור האישי</a> ולבחור סיסמה, והוא מקבל אוטומטית את השם שלו. ליד כל משתתף רואים אם נכנס וכמה ארז.</small></p>
   <div id="ppl"></div>
   <h3 style="margin-top:22px">מעקב ציוד: מי כבר ארז</h3>
   <table id="chk"></table>
@@ -274,14 +274,15 @@ $('ralts').onclick=e=>{
 };
 
 /* ---------- people ---------- */
-let PPL=[],PDIRTY=false,CHK={},PACKDOC=null;
+let PPL=[],PDIRTY=false,CHK={},PACKDOC=null,INV={};
 function initPeople(){
- onSnapshot(collection(db,'checks'),s=>{CHK={};s.forEach(d=>CHK[d.id]=d.data());drawChk()},()=>{});
+ onSnapshot(collection(db,'invites'),s=>{INV={};s.forEach(d=>INV[d.data().pid]=d.id);PPL.forEach(p=>{if(!p.isNew&&!PDIRTY){p.email=INV[p.id]||'';p.old=p.email}});drawPpl()},()=>{});
+ onSnapshot(collection(db,'checks'),s=>{CHK={};s.forEach(d=>CHK[d.id]=d.data());drawChk();drawPpl()},()=>{});
  onSnapshot(doc(db,'trip','pack'),s=>{PACKDOC=s.data();drawChk()},()=>{});
- onSnapshot(collection(db,'people'),s=>{if(PDIRTY)return;PPL=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));drawPpl()});
+ onSnapshot(collection(db,'people'),s=>{if(PDIRTY)return;PPL=s.docs.map(d=>({id:d.id,...d.data(),email:INV[d.id]||'',old:INV[d.id]||''})).sort((a,b)=>(a.ord||0)-(b.ord||0));drawPpl()});
 }
 function drawPpl(){
- $('ppl').innerHTML=PPL.length?PPL.map((p,i)=>`<div class="slot" style="grid-template-columns:repeat(4,1fr) auto" data-i="${i}"><input class="pn" value="${esc(p.n)}" placeholder="שם"><input class="pk" value="${esc(p.k)}" placeholder="כינוי"><input class="pr" value="${esc(p.r)}" placeholder="תפקיד"><input class="pq" value="${esc(p.q)}" placeholder="סלוגן"><div class="row"><button class="alt" data-a="up">↑</button><button class="alt" data-a="dn">↓</button><button class="alt red" data-a="del">✕</button></div></div>`).join(''):'<p><small class="mut">עוד אין משתתפים. האתר מציג את ברירת המחדל.</small></p>';
+ $('ppl').innerHTML=PPL.length?PPL.map((p,i)=>`<div class="slot" style="grid-template-columns:repeat(5,1fr) auto" data-i="${i}"><input class="pn" value="${esc(p.n)}" placeholder="שם"><input class="pk" value="${esc(p.k)}" placeholder="כינוי"><input class="pr" value="${esc(p.r)}" placeholder="תפקיד"><input class="pq" value="${esc(p.q)}" placeholder="סלוגן"><input class="pe" value="${esc(p.email||'')}" placeholder="אימייל" dir="ltr"><div class="row"><button class="alt" data-a="up">↑</button><button class="alt" data-a="dn">↓</button><button class="alt red" data-a="del">✕</button><small class="mut">${status(p)}</small></div></div>`).join(''):'<p><small class="mut">עוד אין משתתפים. האתר מציג את ברירת המחדל.</small></p>';
 }
 function packItems(){const c=PACKDOC&&PACKDOC.cats&&PACKDOC.cats.length?PACKDOC.cats:PACK_DEFAULT;return c.flatMap(x=>x.items)}
 function drawChk(){
@@ -289,16 +290,21 @@ function drawChk(){
  $('chk').innerHTML=ids.length?'<tr><th>שם</th><th>אימייל</th><th>ארוז</th><th>חסר</th></tr>'+ids.map(k=>{const c=CHK[k],dn=c.done||{},miss=it.filter(t=>!dn[itemKey(t)]),got=it.length-miss.length;
   return `<tr><td>${esc(c.name||'')}</td><td dir="ltr">${esc(c.email||'')}</td><td>${got}/${it.length}</td><td>${miss.length&&miss.length<=4?esc(miss.join(', ')):(miss.length?miss.length+' פריטים':'✔')}</td></tr>`}).join(''):'<tr><td><small class="mut">עוד אף אחד לא נכנס לאזור האישי.</small></td></tr>';
 }
-function syncPpl(){document.querySelectorAll('#ppl .slot').forEach((r,i)=>{Object.assign(PPL[i],{n:r.querySelector('.pn').value.trim(),k:r.querySelector('.pk').value.trim(),r:r.querySelector('.pr').value.trim(),q:r.querySelector('.pq').value.trim()})})}
+function status(p){if(!p.email)return 'בלי אימייל';const c=Object.values(CHK).find(x=>(x.email||'').toLowerCase()===p.email);if(!c)return 'עוד לא נרשם';const it=packItems(),got=it.filter(t=>(c.done||{})[itemKey(t)]).length;return '✔ נרשם · ארז '+got+'/'+it.length}
+function syncPpl(){document.querySelectorAll('#ppl .slot').forEach((r,i)=>{Object.assign(PPL[i],{email:r.querySelector('.pe').value.trim().toLowerCase(),n:r.querySelector('.pn').value.trim(),k:r.querySelector('.pk').value.trim(),r:r.querySelector('.pr').value.trim(),q:r.querySelector('.pq').value.trim()})})}
 $('ppl').oninput=()=>{PDIRTY=true};
 $('paddp').onclick=()=>{syncPpl();PPL.push({id:crypto.randomUUID().replace(/-/g,'').slice(0,12),n:'',k:'',r:'',q:'',isNew:true});PDIRTY=true;drawPpl()};
 $('ppl').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;syncPpl();const i=+e.target.closest('.slot').dataset.i;
  if(a==='del'){if(!confirm('להסיר את '+(PPL[i].n||'המשתתף')+'?'))return;
-  if(!PPL[i].isNew){try{await deleteDoc(doc(db,'people',PPL[i].id))}catch(x){return msg('ppmsg',eText(x),'err')}}PPL.splice(i,1)}
+  if(!PPL[i].isNew){try{if(PPL[i].old)await deleteDoc(doc(db,'invites',PPL[i].old));await deleteDoc(doc(db,'people',PPL[i].id))}catch(x){return msg('ppmsg',eText(x),'err')}}PPL.splice(i,1)}
  else if(a==='up'&&i>0)[PPL[i-1],PPL[i]]=[PPL[i],PPL[i-1]];else if(a==='dn'&&i<PPL.length-1)[PPL[i+1],PPL[i]]=[PPL[i],PPL[i+1]];
  PDIRTY=true;drawPpl()};
 $('psavep').onclick=async()=>{try{syncPpl();
- await Promise.all(PPL.filter(p=>p.n).map((p,i)=>setDoc(doc(db,'people',p.id),{n:p.n,k:p.k||'',r:p.r||'',q:p.q||'',ord:i})));
+ const bad=PPL.find(p=>p.email&&!/^\S+@\S+\.\S+$/.test(p.email));if(bad)return msg('ppmsg','אימייל לא תקין אצל '+(bad.n||'משתתף'),'err');
+ const em=PPL.filter(p=>p.email).map(p=>p.email);if(new Set(em).size!==em.length)return msg('ppmsg','אותו אימייל מופיע פעמיים','err');
+ await Promise.all(PPL.filter(p=>p.n).map(async(p,i)=>{await setDoc(doc(db,'people',p.id),{n:p.n,k:p.k||'',r:p.r||'',q:p.q||'',ord:i});
+  if(p.old&&p.old!==p.email)await deleteDoc(doc(db,'invites',p.old));
+  if(p.email)await setDoc(doc(db,'invites',p.email),{pid:p.id,name:p.n});p.old=p.email}));
  PPL=PPL.filter(p=>p.n);PPL.forEach(p=>delete p.isNew);PDIRTY=false;drawPpl();msg('ppmsg','נשמר. האתר מתעדכן בזמן אמת.','ok')}catch(e){msg('ppmsg',eText(e),'err')}};
 
 /* ---------- pack ---------- */
