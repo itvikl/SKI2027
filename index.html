@@ -435,7 +435,7 @@ html.intro-on{overflow:hidden}
 <footer>
   <big>נתראה על ההר ❄️</big>
   <div class="share"><a id="wa" target="_blank" rel="noopener">שתפו בווטסאפ</a></div>
-  <p>ואל טורנס 2027 · 7–14 בינואר</p>
+  <p>ואל טורנס 2027 · 7–14 בינואר · <a href="admin.html" style="color:inherit;opacity:.6">ניהול</a></p>
   <p class="ai">התמונות באתר נוצרו ב-AI והן אילוסטרציה, לא צילומים אמיתיים של הריזורט.</p>
 </footer>
 
@@ -453,89 +453,33 @@ function tick(){
 tick();setInterval(tick,1000);
 
 /* ---------- plan ---------- */
-const DAYS=[
-{n:7,w:'חמישי',i:'✈️',t:'נוחתים ומיד גולשים',s:'נחיתה בליון, נסיעה ללה מנוויר וגלישה ראשונה אחר הצהריים',slots:[
- ['בוקר','נחיתה בליון (LYS). אוספים מזוודות ורכב או הסעה, ויוצאים כמה שיותר מהר.'],
- ['בדרך','נסיעה של בערך 3 עד 3.5 שעות ללה מנוויר, תלוי בדרכים. עוצרים רק פעם אחת לקפה ולקניות בסופר.'],
- ['13:30','מגיעים ל-Le Jetay (Rue des Oiseaux, Les Fontanettes). <em>לבדוק מראש</em> שעת צ\'ק-אין והאם אפשר להשאיר מזוודות, ולובשים בגדי סקי.'],
- ['14:00','לוקחים ציוד סקי ופס 3 העמקים בחנות בלה מנוויר. כדאי להזמין מראש כדי שלא יהיה תור.'],
- ['14:45','עולים להר לגלישה ראשונה: רכבל Roc 1 וריצות קלות <span class="badge b-g">ירוק</span><span class="badge b-b">כחול</span>'],
- ['16:30','המעליות נסגרות בערך בשעה הזו. יורדים בסקי עד Le Jetay דרך Boulevard de la Masse.'],
- ['20:30','ארוחת ערב משותפת <em>טוסט ראשון</em>.'],
- ['22:00','יוצאים לברים בלה מנוויר (Le Challenge, Ninkasi, New Pop). אין מה למהר, מחר ישנים עד 11.']]},
-{n:8,w:'שישי',i:'🕯️',t:'לה מנוויר וכניסת שבת',s:'גולשים עד אחר הצהריים וחוזרים להתכונן. הדלקת נרות ב-16:50',slots:[
- ['10:00','קמים קצת יותר מוקדם מהרגיל, כי היום קצר בגלל השבת. ארוחת בוקר ויוצאים.'],
- ['10:15','עולים בגונדולה ל-Pointe de la Masse (2,765 מ\') לנוף ולירידה ארוכה <span class="badge b-r">אדום</span>'],
- ['12:00','Mont de la Chambre, ריצות רחבות <span class="badge b-r">אדום</span><span class="badge b-b">כחול</span>'],
- ['13:45','ריצה אחרונה סביב Becca ו-Roc 1, אחרי צהריים קצר בהר.'],
- ['14:45','מורידים סקי ומחזירים ציוד. <em>שעון שבת</em>'],
- ['15:15','מתקלחים, מתלבשים לשבת ומסדרים את השולחן.'],
- ['16:50','הדלקת נרות. <em>כניסת שבת</em>'],
- ['17:30','תפילת קבלת שבת ואחריה סעודת ליל שבת משותפת.']]},
-{n:9,w:'שבת',i:'🕍',t:'שבת בלה מנוויר',s:'שבת שלום. מנוחה וטיול רגלי קרוב. צאת השבת ב-18:00 ומעבר ל-Les Balcons',slots:[
- ['בוקר','שינה ארוכה, תפילת שחרית ואחריה קידוש וסעודה. <em>לתאם מראש</em> עם Le Jetay שהצ\'ק-אאוט והמזוודות יחכו עד מוצאי שבת, כדי לא להזיז דברים בשבת.'],
- ['12:30','טיול רגלי בכפר או בשלג, במרחק שמתאים לעירוב ולתחום שבת, לפי הרב.'],
- ['15:00','מנוחה, קריאה, משחקי שולחן ושיעור קצר או דבר תורה.'],
- ['17:00','מנחה וסעודה שלישית.'],
- ['18:00','צאת שבת והבדלה. <em>מוצאי שבת</em>'],
- ['18:30','אורזים ועוברים ל-Les Balcons de Val Thorens (321 Rue des Balcons). נסיעה קצרה, בערך רבע שעה לפי הדרך. הקבלה שם פתוחה 24 שעות, אבל <em>מודיעים על הגעה מאוחרת</em>.'],
- ['20:00','מתמקמים ואוכלים ארוחת ערב ראשונה בואל טורנס.'],
- ['22:30','ברים בואל טורנס, מתחילים בפאב ואז מתקדמים. מחר ישנים עד 11.']]},
-{n:10,w:'ראשון',i:'🏔️',t:'לחצות לעמק השני',s:'Les Menuires ו-Saint-Martin-de-Belleville',slots:[
- ['11:00','קמים, ארוחת בוקר מאוחרת ומתארגנים.'],
- ['11:30','יורדים מאזור ואל טורנס אל Les Menuires. מסלולים ארוכים ורחבים.'],
- ['13:00','ממשיכים ל-Saint-Martin-de-Belleville, כפר סבוי מסורתי מאבן ועץ, וצהריים בצריף הרים. מי שמקפיד על כשרות מביא אוכל או מזמין מראש.'],
- ['14:30','חוזרים בסלאלום איטי אל ואל טורנס.'],
- ['18:00','אפרס סקי: שוקו חם או וין חם על המרפסת.'],
- ['22:00','יוצאים לברים בואל טורנס.']]},
-{n:11,w:'שני',i:'🚠',t:'מריבל ו-Courchevel',s:'היום של המרחקים. הולכים רחוק',slots:[
- ['11:15','יוצאים בזמן, כי הולכים רחוק: יורדים אל מריבל דרך Mottaret, פיסטות רחבות <span class="badge b-b">כחול</span><span class="badge b-r">אדום</span>'],
- ['12:30','צהריים בקורשוול, עם אוכל שהבאתם או אוכל שהזמנתם מראש.'],
- ['14:45','מתחילים את הדרך חזרה לעמק שלנו, כדי להספיק לפני שהמעליות נסגרות.'],
- ['16:30','אל תפספסו את המעלית האחרונה חזרה! <em>חשוב</em>'],
- ['20:30','ארוחה חגיגית: ראקלט או פונדו, או מה שמתאים לקבוצה.'],
- ['22:30','ברים בואל טורנס.']]},
-{n:12,w:'שלישי',i:'🧊',t:'הקרחון והגבהים',s:'Péclet, Orelle והמסלולים הגבוהים ביותר',slots:[
- ['11:30','עולים גבוה: קרחון Péclet, ומסלולי הפסגה המושלגים ביותר.'],
- ['12:30','צהריים בהר, עם נוף.'],
- ['13:45','Cime Caron ויורדים לצד Orelle, עמק הצד של הרכבל הארוך. מסלולים אדומים וארוכים, וחוזרים.'],
- ['16:00','אפרס סקי קצר, ובדרך למטה עוצרים לצילומי שקיעה על השלג.'],
- ['21:30','ארוחת ערב, ואז ברים בואל טורנס.']]},
-{n:13,w:'רביעי',i:'🎉',t:'היום האחרון על ההר',s:'סוגרים בגדול, מסלולים אהובים וחגיגה',slots:[
- ['11:15','יום הטיול הגדול: גולשים בכל המרחבים של שלושת העמקים. מתחילים מערבה, ל-Méribel ול-Courchevel.'],
- ['12:40','צהריים בקורשוול וחוזרים לואל טורנס.'],
- ['14:00','מזרחה אל Les Menuires ו-Pointe de la Masse, ריצה ארוכה.'],
- ['15:40','חוזרים ל-Pionniers ו-La Folie Douce, ואפרס סקי עד שהמעליות נסגרות. <em>חגיגה</em>'],
- ['17:30','צילום קבוצתי אחרון, מחזירים את הציוד לחנות ומתחילים לארוז.'],
- ['21:00','ארוחת ערב סיום, כולם יחד. נאומים, טוסטים ובדיחות פנימיות.'],
- ['23:00','ערב אחרון בברים של ואל טורנס.']]},
-{n:14,w:'חמישי',i:'🛬',t:'הביתה',s:'נפרדים מההר, ומתחילים לתכנן את השנה הבאה',slots:[
- ['08:00','ארוחת בוקר אחרונה, צ\'ק אאוט ובדיקה שלא שכחנו כלום.'],
- ['09:00','נסיעה של 3.5 עד 4 שעות לשדה התעופה בליון. קובעים יציאה לפי שעת הטיסה ומוסיפים שוליים לפקקים.'],
- ['צהריים','טיסה חזרה מליון. ישנים במטוס, יש לכם על מה.'],
- ['ערב','מגיעים הביתה עם שיזוף של משקפי סקי.']]}
-];
-
-const STORY={
-7:{s:'הטיסה נוחתת. אף אחד לא מתכוון לפרק מזוודות.',st:'07:40. ליון. הדלת נפתחת והאוויר כבר מריח שלג. הרכב נוסע, הדרכים מתעקלות, וההר מתקרב.',m:'להיות על הרכבל הראשון בלה מנוויר עד 14:45. ובערב, ברים בלה מנוויר.'},
-8:{s:'האחרון על ההר לפני שהשבת נכנסת.',st:'העמק של לה מנוויר פתוח וארוך. יש רק שעות ספורות עד שהנרות נדלקים, וצריך לנצל כל ריצה.',m:'לעלות ל-Pointe de la Masse ולהיות ב-Le Jetay לפני 15:15.'},
-9:{s:'ההר לא הולך לשום מקום. אנחנו נעצור.',st:'השלג יורד בשקט. בלי רכבלים ובלי טלפונים, רק האנשים שהבאתם איתכם והשולחן שהכנתם. ואחרי ההבדלה, ממשיכים לואל טורנס.',m:'סעודה שלישית בלי למהר, ומעבר בשלום ל-Les Balcons.'},
-10:{s:'עוברים לעמק השני ולא מסתכלים אחורה.',st:'מוצאי שבת. הרגליים רעבות, הפיסטות ארוכות, וסן-מרטן מחכה בסוף הדרך.',m:'להגיע לסן-מרטן-דה-בלוויל ולחזור על הסקי.'},
-11:{s:'היום הכי ארוך. שלוש עמקים ביום אחד.',st:'מריבל, קורשוול, ושוב ואל טורנס. אם הקבוצה לא תזוז מוקדם, המעלית האחרונה תעזוב בלעדיה.',m:'לחזור לעמק שלנו לפני סגירת המעליות, ולהגיע בכוחות לברים.'},
-12:{s:'מעל העננים. שם הכי קר והכי יפה.',st:'הקרחון נוצץ בשמש, והרוח חותכת. מי שירד מהר, ינצח.',m:'להגיע לגובה הכי גבוה ולרדת בסטייל.'},
-13:{s:'הריצה האחרונה. עושים אותה כאילו שהיא הראשונה.',st:'כל אחד בוחר את הנתיב שאהב הכי הרבה. בערב מרימים כוסית על מה שהיה.',m:'לעבור את כל שלושת העמקים ביום אחד ולסגור את הלילה בברים.'},
-14:{s:'הולכים הביתה עם סיפור.',st:'הרכב נוסע בחזרה, המטוס ממריא, והסיפור כבר מתחיל להיות אגדה.',m:'לתכנן את השנה הבאה לפני הנחיתה.'}
-};
-DAYS.forEach(d=>{const x=STORY[d.n];if(x){d.s=x.s;d.st=x.st;d.m=x.m}});
-document.getElementById('days').innerHTML=DAYS.map((d,k)=>`
-<details class="day" data-n="${d.n}" ${k===0?'open':''}>
+</script>
+<script src="js/days.js"></script>
+<script>
+const DAYS0=JSON.parse(JSON.stringify(DAYS));
+function cleanHTML(s){const t=document.createElement('template');t.innerHTML=String(s==null?'':s);
+ const ok={EM:1,B:1,STRONG:1,BR:1,SPAN:1,I:1};
+ (function w(n){[...n.childNodes].forEach(c=>{if(c.nodeType===1){if(!ok[c.tagName]){c.replaceWith(document.createTextNode(c.textContent));return}
+  [...c.attributes].forEach(a=>{if(!(a.name==='class'&&/^badge b-[gbrk]$/.test(a.value)))c.removeAttribute(a.name)});w(c)}})})(t.content);
+ return t.innerHTML}
+function renderDays(){
+ const open=new Set([...document.querySelectorAll('#days details[open]')].map(x=>x.dataset.n));const first=!document.querySelector('#days details');
+ document.getElementById('days').innerHTML=DAYS.map((d,k)=>`
+<details class="day" data-n="${d.n}" ${(first?k===0:open.has(String(d.n)))?'open':''}>
  <summary>
   <div class="dn"><b>${d.n}</b><span>ינואר · ${d.w}</span></div>
   <div class="dt"><h3>${d.t}</h3><p>${d.s}</p></div>
   <div class="ico">${d.i}</div><div class="chev">▼</div>
  </summary>
- <div class="body"><img class="dimg" src="img/d${d.n}.jpg" alt="${d.t}" loading="lazy">${d.st?`<p class="story">${d.st}</p>`:''}${d.m?`<div class="mission"><b>משימה:</b> ${d.m}</div>`:''}<button class="chip on" style="margin-top:10px" onclick="showDayOnMap(${d.n})">🗺️ המסלול המדויק על המפה</button>${d.slots.map(s=>`<div class="slot"><time>${s[0]}</time><div>${s[1]}</div></div>`).join('')}</div>
-</details>`).join('');
+ <div class="body"><img class="dimg" src="img/d${d.n}.jpg" alt="${d.t}" loading="lazy">${d.st?`<p class="story">${d.st}</p>`:''}${d.m?`<div class="mission"><b>משימה:</b> ${d.m}</div>`:''}${d.notes?`<div class="mission" style="border-color:#7ae7e0"><b>הערות:</b> ${d.notes}</div>`:''}<button class="chip on" style="margin-top:10px" onclick="showDayOnMap(${d.n})">🗺️ המסלול המדויק על המפה</button>${d.slots.map(s=>`<div class="slot"><time>${s[0]}</time><div>${s[1]}</div></div>`).join('')}</div>
+</details>`).join('')}
+renderDays();
+window.applyPlan=function(p){
+ DAYS.forEach((d,k)=>{const b=JSON.parse(JSON.stringify(DAYS0[k])),o=p&&p[d.n];
+  if(o){['t','s','st','m','notes'].forEach(f=>{if(typeof o[f]==='string'&&o[f])b[f]=cleanHTML(o[f])});
+   if(Array.isArray(o.slots)&&o.slots.length)b.slots=o.slots.filter(x=>x&&x.h!=null).map(x=>[String(x.h).slice(0,20),cleanHTML(x.x)])}
+  DAYS[k]=b});
+ renderDays();if(window.markToday)window.markToday()};
 
 /* ---------- team ---------- */
 const colors=['#8fd3ff','#ff8d84','#ffd37a','#9be7b0','#c5a8ff','#ffb27a','#7ae7e0','#f4a6d7'];
@@ -644,13 +588,16 @@ const TRAINING=[
 
 /* ---------- TODAY MODE ---------- */
 (function(){
+ function run(first){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date()); // YYYY-MM-DD
  const m=parts.match(/^2027-01-(\d\d)$/);if(!m)return;const n=+m[1];const d=DAYS.find(x=>x.n===n);if(!d)return;
- document.querySelectorAll('.day').forEach(el=>{el.open=(+el.dataset.n===n)});
+ if(first)document.querySelectorAll('.day').forEach(el=>{el.open=(+el.dataset.n===n)});
  const el=document.querySelector('.day[data-n="'+n+'"]');
- if(el){el.querySelector('h3').insertAdjacentHTML('beforeend','<span class="badge-today">היום</span>');el.scrollIntoView({block:'center'})}
+ if(el){el.querySelector('h3').insertAdjacentHTML('beforeend','<span class="badge-today">היום</span>');if(first)el.scrollIntoView({block:'center'})}
  const t=document.getElementById('today');t.style.display='block';
  t.innerHTML='🔥 היום, יום '+d.w+' '+n+'.1 · '+d.t+'<small>משימה: '+(d.m||'')+'</small>';
+ }
+ window.markToday=()=>run(false);run(true);
 })();
 
 /* ---------- REAL MAP ---------- */
@@ -660,7 +607,7 @@ const TRAINING=[
  const DN={g:'ירוק',b:'כחול',r:'אדום',k:'שחור'};
  const LT={gondola:['🚠','גונדולה'],cable_car:['🚡','רכבל'],chair_lift:['💺','מעלית כיסא'],platter:['⛷️','מגרר'],drag_lift:['⛷️','מגרר'],mixed_lift:['💺','מעלית']};
  const daysEl=document.getElementById('mapDays'),segsEl=document.getElementById('mapSegs'),info=document.getElementById('routeInfo');
- let map,routeLayer,poiLayer,ROUTES={},POI=[],curDay=8,curSeg=0,poiMarks={},ready=false;
+ let map,routeLayer,poiLayer,ROUTES={},BASE_R={},OVR={},POI=[],curDay=8,curSeg=0,poiMarks={},ready=false;
  daysEl.innerHTML=DAYSMAP.map(d=>`<button class="chip" data-d="${d[0]}">${d[0]}.1 ${d[1]}</button>`).join('');
  function bearing(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return (Math.atan2(y,x)/r+360)%360}
  function dist(a,b){const R=6371000,r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,h=Math.sin(dp/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -692,6 +639,7 @@ const TRAINING=[
  }
  daysEl.addEventListener('click',e=>{if(e.target.dataset.d){curDay=+e.target.dataset.d;curSeg=0;render()}});
  segsEl.addEventListener('click',e=>{if(e.target.dataset.s!==undefined){curSeg=+e.target.dataset.s;render()}});
+ window.applyRoutes=function(o){OVR={};Object.keys(o||{}).forEach(k=>{try{const a=JSON.parse(o[k].json);if(Array.isArray(a))OVR[k]=a}catch(e){}});if(ready){ROUTES=Object.assign({},BASE_R,OVR);render()}};
  window.showDayOnMap=n=>{curDay=n;curSeg=0;render();document.getElementById('map').scrollIntoView({behavior:'smooth'})};
  function showPoi(k){const m=poiMarks[k];if(!m)return;document.getElementById('map').scrollIntoView({behavior:'smooth'});map.setView(m.getLatLng(),17);m.openPopup()}
  document.addEventListener('click',e=>{const p=e.target.closest('[data-poi]');if(p)showPoi(p.dataset.poi)});
@@ -703,7 +651,7 @@ const TRAINING=[
   L.marker([45.30004,6.57844],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="pin" style="width:32px;height:32px;font-size:17px">🏨</div>',iconSize:[32,32]})}).bindPopup('<b>Les Balcons de Val Thorens</b><br>321 Rue des Balcons').addTo(map);
   L.marker([45.32258,6.53605],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="pin" style="width:32px;height:32px;font-size:17px">🏨</div>',iconSize:[32,32]})}).bindPopup('<b>Le Jetay</b><br>Rue des Oiseaux, Les Menuires').addTo(map);
   Promise.all([fetch('data/trails.json').then(r=>r.json()),fetch('data/routes.json').then(r=>r.json()),fetch('data/poi.json').then(r=>r.json())]).then(([T,R,P])=>{
-   ROUTES=R;POI=P;
+   BASE_R=R;ROUTES=Object.assign({},R,OVR);POI=P;
    const order={p:0,l:1};
    T.forEach(f=>{const pts=[];for(let i=0;i<f.c.length;i+=2)pts.push([f.c[i],f.c[i+1]]);
     if(f.k==='p')L.polyline(pts,{color:COL[f.d],weight:3,opacity:.65}).bindTooltip(f.n||'מסלול').addTo(map);
@@ -824,6 +772,8 @@ try{
  const db=getFirestore(initializeApp({apiKey:"AIzaSyBVvU1q6ivDbA1ETe7IegBMuxjpMLc3Vms",authDomain:"ski2027-b048d.firebaseapp.com",projectId:"ski2027-b048d",storageBucket:"ski2027-b048d.firebasestorage.app",messagingSenderId:"358795943072",appId:"1:358795943072:web:0e559d6a901adf953d3dc5"}));
  window.fbAddSong=t=>addDoc(collection(db,'songs'),{t,ts:serverTimestamp()}).catch(()=>{});
  onSnapshot(query(collection(db,'songs'),orderBy('ts')),s=>{window.sharedSongs=s.docs.map(d=>d.data().t);plRender()},()=>{window.fbAddSong=null;window.sharedSongs=null});
+ onSnapshot(collection(db,'plan'),s=>{const p={};s.forEach(d=>{p[d.id]=d.data()});window.applyPlan&&window.applyPlan(p)},()=>{});
+ onSnapshot(collection(db,'routes'),s=>{const p={};s.forEach(d=>{p[d.id]=d.data()});window.applyRoutes&&window.applyRoutes(p)},()=>{});
  let t;window.fbSaveCrew=c=>{clearTimeout(t);t=setTimeout(()=>setDoc(doc(db,'trip','crew'),{list:c}).catch(()=>{}),600)};
  onSnapshot(doc(db,'trip','crew'),s=>{
   const l=s.data()&&s.data().list;if(!l||s.metadata.hasPendingWrites)return;

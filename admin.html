@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ניהול · ואל טורנס 2027</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#07121f;--card:#0f2237;--line:#1f3a57;--txt:#e8f1fb;--mut:#8fa9c4;--y:#ffd000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Arial,sans-serif;line-height:1.5}
+a{color:var(--y)}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:#0b1a2b;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:18px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:20px}h3{margin:14px 0 8px;font-size:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#09182a;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 11px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+button{background:var(--y);color:#111;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer}
+button.alt{background:#1b3553;color:var(--txt);font-weight:700}
+button.red{background:#7a1f1f;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:0 0 auto}
+.tabs,.days{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.days button{background:#12304d;color:var(--txt);font-weight:700;padding:8px 16px;border-radius:99px}
+.tabs button.on,.days button.on{background:var(--y);color:#111}
+.msg{padding:10px 14px;border-radius:8px;margin:10px 0;background:#12304d}
+.msg.err{background:#4a1a1a}.msg.ok{background:#12402a}
+.slot{display:grid;grid-template-columns:90px 1fr auto;gap:8px;margin-bottom:8px;align-items:start}
+.slot textarea{min-height:46px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.alt-card{background:#0b1c30;border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.alt-card.on{border-color:var(--y)}
+.alt-card h4{margin:0 0 6px}
+.alt-card small{color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#12304d;border-radius:99px;padding:4px 12px;font-size:13px}
+.chip button{background:none;color:#ff8d84;padding:0 0 0 6px;font-size:15px}
+#amap{height:420px;border-radius:12px;margin:12px 0}
+.seg{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+.hide{display:none!important}
+small.mut{color:var(--mut)}
+</style>
+</head>
+<body>
+<header><b>🏔️ ניהול · ואל טורנס 2027</b><div class="row"><span id="who"></span><a href="index.html">לאתר</a><button class="alt hide" id="out">התנתקות</button></div></header>
+<main>
+
+<section id="auth" class="card" style="max-width:440px;margin:30px auto">
+ <h2>כניסה</h2>
+ <label>אימייל</label><input id="em" type="email" autocomplete="username" dir="ltr">
+ <label>סיסמה (לפחות 6 תווים)</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
+ <div class="row" style="margin-top:14px"><button id="login">כניסה</button><button class="alt" id="reg">הרשמה ראשונה</button><button class="alt" id="forgot">שכחתי סיסמה</button></div>
+ <div id="amsg"></div>
+ <p><small class="mut">הרשמה ראשונה: מי שהאדמין הוסיף לרשימה נרשם כאן עם אותו אימייל, מאמת את המייל שיקבל, ואז נכנס.</small></p>
+</section>
+
+<section id="verify" class="card hide" style="max-width:520px;margin:30px auto">
+ <h2>צריך לאמת את האימייל</h2>
+ <p>שלחנו קישור אימות. אחרי שלחצת עליו, לחץ "בדקתי".</p>
+ <div class="row"><button id="vchk">בדקתי</button><button class="alt" id="vsend">שלח שוב</button></div><div id="vmsg"></div>
+</section>
+
+<section id="noaccess" class="card hide" style="max-width:520px;margin:30px auto">
+ <h2>אין הרשאת עריכה</h2><p>האימייל הזה עדיין לא ברשימת העורכים. בקש מהאדמין להוסיף אותו, ואז רענן.</p>
+</section>
+
+<section id="app" class="hide">
+ <div class="tabs"><button data-t="plan" class="on">תוכנית ימים</button><button data-t="routes">מסלולים</button><button data-t="users" id="tabUsers" class="hide">משתמשים</button></div>
+
+ <div id="t-plan" class="card">
+  <h2>עריכת תוכנית היום</h2>
+  <div class="days" id="pdays"></div>
+  <div id="pform"></div>
+ </div>
+
+ <div id="t-routes" class="card hide">
+  <h2>בניית מסלול ליום</h2>
+  <div class="days" id="rdays"></div>
+  <h3>המקטעים של היום</h3>
+  <div id="rsegs"></div>
+  <div class="row"><button id="rsave">שמור מסלולי יום</button><button class="alt" id="rnone">יום בלי גלישה</button><button class="alt" id="rreset">חזרה לברירת מחדל</button></div>
+  <div id="rmsg"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+  <h3>הוספת מקטע חדש</h3>
+  <p><small class="mut">בוחרים מאיפה יוצאים ולאן רוצים להגיע (מעלית או נקודה על המפה). המערכת תחשב לבד אילו מעליות לקחת, ותציע מסלולים לפי רמת קושי.</small></p>
+  <div class="row">
+   <div><label>יציאה מ</label><select id="rstart"><option value="balcons">Les Balcons (ואל טורנס)</option><option value="jetay">Le Jetay (Les Menuires)</option></select></div>
+   <div><label>שעת יציאה</label><input id="rtime" value="11:30" style="width:100px" dir="ltr"></div>
+   <div style="flex:1;min-width:200px"><label>שם המקטע</label><input id="rlabel" placeholder="למשל: Pointe de la Masse"></div>
+  </div>
+  <label>יעדים בדרך (לפי הסדר)</label>
+  <div class="row"><select id="rlift" style="flex:1;min-width:220px"></select><button class="alt" id="raddlift">הוסף את ראש המעלית</button><button class="alt" id="rpick">בחר נקודה על המפה</button></div>
+  <div class="chips" id="rstops" style="margin:10px 0"></div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rback" checked style="width:auto"> חוזרים בסוף למקום הלינה</label>
+  <div class="row" style="margin-top:12px"><button id="rcalc">חשב מסלולים</button><span id="rstate"></span></div>
+  <div id="ralts" class="cards" style="margin-top:14px"></div>
+  <div id="amap"></div>
+ </div>
+
+ <div id="t-users" class="card hide">
+  <h2>משתמשים</h2>
+  <p><small class="mut">עורכים יכולים לערוך תוכנית ומסלולים. הוספה לרשימה נותנת הרשאה ברגע שהאימייל נרשם ומאומת. מחיקה מהרשימה מבטלת את ההרשאה מיד. חשבון הכניסה עצמו נשאר ב-Firebase ואין לו שום הרשאה.</small></p>
+  <div class="row"><input id="uem" type="email" placeholder="אימייל של העורך" dir="ltr" style="width:280px"><button id="uadd">הוסף עורך</button></div>
+  <div id="umsg"></div>
+  <table id="utab" style="margin-top:12px"></table>
+ </div>
+</section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/days.js"></script>
+<script src="js/router.js"></script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,getDocs,setDoc,deleteDoc,collection,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyBVvU1q6ivDbA1ETe7IegBMuxjpMLc3Vms",authDomain:"ski2027-b048d.firebaseapp.com",projectId:"ski2027-b048d",storageBucket:"ski2027-b048d.firebasestorage.app",messagingSenderId:"358795943072",appId:"1:358795943072:web:0e559d6a901adf953d3dc5"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msg=(el,t,k)=>{$(el).innerHTML=t?`<div class="msg ${k||''}">${esc(t)}</div>`:''};
+const ERR={'auth/invalid-credential':'אימייל או סיסמה שגויים','auth/wrong-password':'סיסמה שגויה','auth/user-not-found':'אין משתמש כזה','auth/email-already-in-use':'האימייל כבר רשום. נסה כניסה או "שכחתי סיסמה"','auth/weak-password':'הסיסמה חלשה, לפחות 6 תווים','auth/invalid-email':'אימייל לא תקין','auth/operation-not-allowed':'כניסה באימייל וסיסמה עוד לא הופעלה ב-Firebase Console (Authentication > Sign-in method)','auth/too-many-requests':'יותר מדי ניסיונות, נסה שוב עוד כמה דקות','permission-denied':'אין הרשאה לפעולה הזו'};
+const eText=e=>ERR[e.code]||ERR[(e.code||'').replace('firestore/','')]||('שגיאה: '+(e.code||e.message));
+
+/* ---------- auth ---------- */
+const creds=()=>[$('em').value.trim(),$('pw').value];
+$('login').onclick=async()=>{try{msg('amsg','');await signInWithEmailAndPassword(auth,...creds())}catch(e){msg('amsg',eText(e),'err')}};
+$('reg').onclick=async()=>{try{msg('amsg','');const c=await createUserWithEmailAndPassword(auth,...creds());await sendEmailVerification(c.user)}catch(e){msg('amsg',eText(e),'err')}};
+$('forgot').onclick=async()=>{const m=$('em').value.trim();if(!m)return msg('amsg','כתוב קודם את האימייל','err');try{await sendPasswordResetEmail(auth,m);msg('amsg','נשלח מייל לאיפוס סיסמה','ok')}catch(e){msg('amsg',eText(e),'err')}};
+$('out').onclick=()=>signOut(auth);
+$('vsend').onclick=async()=>{try{await sendEmailVerification(auth.currentUser);msg('vmsg','נשלח שוב','ok')}catch(e){msg('vmsg',eText(e),'err')}};
+$('vchk').onclick=async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);boot(auth.currentUser)};
+const show=id=>['auth','verify','noaccess','app'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+let isAdmin=false,started=false;
+onAuthStateChanged(auth,u=>{$('who').textContent=u?u.email:'';$('out').classList.toggle('hide',!u);if(!u){show('auth');return}boot(u)});
+async function boot(u){
+ if(!u.emailVerified){show('verify');return}
+ await u.getIdToken(true);
+ isAdmin=false;
+ try{await getDocs(collection(db,'users'));isAdmin=true}catch(e){}
+ let ok=isAdmin;
+ if(!ok){try{const s=await getDoc(doc(db,'users',u.email.toLowerCase()));ok=s.exists()&&s.data().role==='editor'}catch(e){}}
+ if(!ok){show('noaccess');return}
+ show('app');$('tabUsers').classList.toggle('hide',!isAdmin);
+ if(!started){started=true;initPlan();initRoutes();if(isAdmin)initUsers()}
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['plan','routes','users'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t));
+ if(b.dataset.t==='routes'&&AM)setTimeout(()=>AM.invalidateSize(),100);
+});
+const dayBtns=(el,cur,fn)=>{$(el).innerHTML=DAYS.map(d=>`<button data-n="${d.n}" class="${d.n===cur?'on':''}">${d.n}.1 ${d.w}</button>`).join('');$(el).onclick=e=>{const n=e.target.dataset.n;if(n){fn(+n);[...$(el).children].forEach(c=>c.classList.toggle('on',c.dataset.n===n))}}};
+
+/* ---------- plan ---------- */
+const PLAN={};let pDay=DAYS[0].n,pSlots=[];
+function initPlan(){
+ onSnapshot(collection(db,'plan'),s=>{Object.keys(PLAN).forEach(k=>delete PLAN[k]);s.forEach(d=>PLAN[d.id]=d.data());if(!document.activeElement||!$('pform').contains(document.activeElement))loadDay(pDay)});
+ dayBtns('pdays',pDay,n=>{pDay=n;loadDay(n)});loadDay(pDay);
+}
+function loadDay(n){
+ pDay=n;const d0=DAYS.find(x=>x.n===n),o=PLAN[n]||{};
+ const v=f=>typeof o[f]==='string'&&o[f]?o[f]:(d0[f]||'');
+ pSlots=Array.isArray(o.slots)&&o.slots.length?o.slots.map(s=>({h:s.h,x:s.x})):d0.slots.map(s=>({h:s[0],x:s[1]}));
+ $('pform').innerHTML=`${PLAN[n]?'<div class="msg ok">ליום הזה יש עריכה שמורה. האתר מציג אותה.</div>':'<div class="msg">אין עריכה ליום הזה. מוצגת ברירת המחדל.</div>'}
+ <label>כותרת</label><input id="f_t" value="${esc(v('t'))}">
+ <label>שורת משנה</label><input id="f_s" value="${esc(v('s'))}">
+ <label>סיפור</label><textarea id="f_st">${esc(v('st'))}</textarea>
+ <label>משימה</label><input id="f_m" value="${esc(v('m'))}">
+ <label>הערות והזנת נתונים נוספים לתכנון (מופיע בכרטיס היום)</label><textarea id="f_notes">${esc(o.notes||'')}</textarea>
+ <h3>לוח זמנים</h3><small class="mut">אפשר להשתמש ב-&lt;em&gt;הדגשה&lt;/em&gt; ו-&lt;b&gt;. תגיות אחרות יוסרו באתר.</small>
+ <div id="pslots" style="margin-top:8px"></div>
+ <div class="row"><button class="alt" id="padd">+ שורה</button><button id="psave">שמור יום</button><button class="alt red" id="preset">חזרה לברירת מחדל</button></div><div id="pmsg"></div>`;
+ drawSlots();
+ $('padd').onclick=()=>{pSlots.push({h:'',x:''});drawSlots()};
+ $('psave').onclick=async()=>{try{
+  syncSlots();
+  const data={t:$('f_t').value.trim(),s:$('f_s').value.trim(),st:$('f_st').value.trim(),m:$('f_m').value.trim(),notes:$('f_notes').value.trim(),slots:pSlots.filter(s=>s.h.trim()||s.x.trim()),upd:serverTimestamp()};
+  await setDoc(doc(db,'plan',String(pDay)),data);msg('pmsg','נשמר. האתר מתעדכן בזמן אמת.','ok')}catch(e){msg('pmsg',eText(e),'err')}};
+ $('preset').onclick=async()=>{if(!confirm('למחוק את העריכה של היום הזה ולחזור לברירת מחדל?'))return;try{await deleteDoc(doc(db,'plan',String(pDay)));msg('pmsg','אופס, חזר לברירת מחדל','ok')}catch(e){msg('pmsg',eText(e),'err')}};
+}
+function syncSlots(){document.querySelectorAll('#pslots .slot').forEach((r,i)=>{pSlots[i]={h:r.querySelector('.h').value,x:r.querySelector('.x').value}})}
+function drawSlots(){
+ $('pslots').innerHTML=pSlots.map((s,i)=>`<div class="slot" data-i="${i}"><input class="h" value="${esc(s.h)}" placeholder="שעה" dir="ltr"><textarea class="x">${esc(s.x)}</textarea><div class="row"><button class="alt" data-a="up">↑</button><button class="alt" data-a="dn">↓</button><button class="alt red" data-a="del">✕</button></div></div>`).join('');
+ $('pslots').onclick=e=>{const a=e.target.dataset.a;if(!a)return;syncSlots();const i=+e.target.closest('.slot').dataset.i;
+  if(a==='del')pSlots.splice(i,1);else if(a==='up'&&i>0)[pSlots[i-1],pSlots[i]]=[pSlots[i],pSlots[i-1]];else if(a==='dn'&&i<pSlots.length-1)[pSlots[i+1],pSlots[i]]=[pSlots[i],pSlots[i+1]];
+  drawSlots()};
+}
+
+/* ---------- routes ---------- */
+let AM,rDay=DAYS.find(d=>d.n===10).n,RSEGS=[],ROVR={},RBASE={},STOPS=[],ALTS=[],pickMode=false,prevLayer,stopLayer,graphReady=false;
+const COL={g:'#16a34a',b:'#2563eb',r:'#dc2626',k:'#111'};
+async function initRoutes(){
+ RBASE=await (await fetch('data/routes.json')).json();
+ onSnapshot(collection(db,'routes'),s=>{ROVR={};s.forEach(d=>{try{ROVR[d.id]=JSON.parse(d.data().json)}catch(e){}});if(!RDIRTY)loadRDay(rDay)});
+ dayBtns('rdays',rDay,n=>{rDay=n;RDIRTY=false;loadRDay(n)});
+ AM=L.map('amap',{scrollWheelZoom:true}).setView([45.31,6.56],12);
+ L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap, © OpenTopoMap'}).addTo(AM);
+ prevLayer=L.layerGroup().addTo(AM);stopLayer=L.layerGroup().addTo(AM);
+ const T=await (await fetch('data/trails.json')).json();
+ T.forEach(f=>{const p=[];for(let i=0;i<f.c.length;i+=2)p.push([f.c[i],f.c[i+1]]);
+  if(f.k==='p')L.polyline(p,{color:COL[f.d],weight:2,opacity:.45,interactive:false}).addTo(AM);else L.polyline(p,{color:'#222',weight:1.5,opacity:.6,dashArray:'4 4',interactive:false}).addTo(AM)});
+ $('rstate').textContent='טוען את גרף המעליות...';
+ await Router.load();graphReady=true;$('rstate').textContent='';
+ const ls=Router.lifts().sort((a,b)=>a.name.localeCompare(b.name));
+ $('rlift').innerHTML=ls.map(l=>`<option value="${l.i}">${esc(l.name)} (${l.type.replace('_',' ')})</option>`).join('');
+ AM.on('click',e=>{if(!pickMode)return;const n=Router.nearest(e.latlng.lat,e.latlng.lng,400);if(n<0){$('rstate').textContent='אין מעלית או פיסטה קרובה לנקודה הזו';return}
+  pickMode=false;$('rpick').classList.remove('red');STOPS.push({n,name:'נקודה על המפה'});drawStops()});
+ loadRDay(rDay);
+}
+let RDIRTY=false;
+function loadRDay(n){rDay=n;RSEGS=JSON.parse(JSON.stringify(ROVR[n]||RBASE[n]||[]));drawSegs();$('rmsg').innerHTML=ROVR[n]?'<div class="msg ok">ליום הזה יש מסלול שמור. האתר מציג אותו.</div>':'<div class="msg">מוצג מסלול ברירת המחדל.</div>'}
+function drawSegs(){
+ $('rsegs').innerHTML=RSEGS.length?RSEGS.map((s,i)=>`<div class="seg" data-i="${i}"><input class="st" value="${esc(s.time)}" dir="ltr"><div><input class="sl" value="${esc(s.label)}"><small class="mut">${s.min} דק׳ · ${s.ski_km} ק״מ סקי · ${s.lifts} מעליות · ${s.steps.filter(x=>x.t==='lift').map(x=>esc(x.name)).join(' ← ')}</small></div><div class="row"><button class="alt" data-a="up">↑</button><button class="alt" data-a="dn">↓</button><button class="alt red" data-a="del">✕</button></div></div>`).join(''):'<p><small class="mut">אין מקטעים. היום מוצג בלי גלישה.</small></p>';
+}
+$('rsegs').onclick=e=>{const a=e.target.dataset.a;if(!a)return;syncSegs();const i=+e.target.closest('.seg').dataset.i;
+ if(a==='del')RSEGS.splice(i,1);else if(a==='up'&&i>0)[RSEGS[i-1],RSEGS[i]]=[RSEGS[i],RSEGS[i-1]];else if(a==='dn'&&i<RSEGS.length-1)[RSEGS[i+1],RSEGS[i]]=[RSEGS[i],RSEGS[i+1]];
+ RDIRTY=true;drawSegs()};
+function syncSegs(){document.querySelectorAll('#rsegs .seg').forEach((r,i)=>{RSEGS[i].time=r.querySelector('.st').value;RSEGS[i].label=r.querySelector('.sl').value})}
+$('rsegs').oninput=()=>{RDIRTY=true};
+$('rsave').onclick=async()=>{try{syncSegs();await setDoc(doc(db,'routes',String(rDay)),{json:JSON.stringify(RSEGS),upd:serverTimestamp()});RDIRTY=false;msg('rmsg','נשמר. האתר מתעדכן בזמן אמת.','ok')}catch(e){msg('rmsg',eText(e),'err')}};
+$('rnone').onclick=()=>{if(confirm('להגדיר את היום בלי גלישה ולמחוק את המקטעים?')){RSEGS=[];RDIRTY=true;drawSegs()}};
+$('rreset').onclick=async()=>{if(!confirm('לחזור למסלול ברירת המחדל של היום הזה?'))return;try{await deleteDoc(doc(db,'routes',String(rDay)));RDIRTY=false;msg('rmsg','חזר לברירת מחדל','ok')}catch(e){msg('rmsg',eText(e),'err')}};
+function drawStops(){
+ $('rstops').innerHTML=STOPS.length?STOPS.map((s,i)=>`<span class="chip">${i+1}. ${esc(s.name)}<button data-i="${i}">✕</button></span>`).join(''):'<small class="mut">עוד לא נבחרו יעדים</small>';
+ stopLayer.clearLayers();STOPS.forEach((s,i)=>{const p=Router.G.n[s.n];L.marker(p,{icon:L.divIcon({className:'',html:`<div style="background:#ffd000;color:#111;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-weight:900;border:2px solid #111">${i+1}</div>`,iconSize:[22,22]})}).addTo(stopLayer)});
+ ALTS=[];$('ralts').innerHTML='';prevLayer.clearLayers();
+}
+$('rstops').onclick=e=>{if(e.target.dataset.i!==undefined){STOPS.splice(+e.target.dataset.i,1);drawStops()}};
+$('raddlift').onclick=()=>{if(!graphReady)return;const l=Router.G.f[+$('rlift').value];STOPS.push({n:l[4],name:'ראש '+l[2]});if(!$('rlabel').value)$('rlabel').value=l[2];drawStops()};
+$('rpick').onclick=()=>{pickMode=!pickMode;$('rpick').classList.toggle('red',pickMode);$('rstate').textContent=pickMode?'לחץ על המפה למטה כדי לבחור נקודה':''};
+$('rcalc').onclick=()=>{
+ if(!graphReady)return $('rstate').textContent='הגרף עוד נטען';
+ if(!STOPS.length)return $('rstate').textContent='בחר לפחות יעד אחד';
+ const base=Router.G.base[$('rstart').value],pts=[base,...STOPS.map(s=>s.n)];if($('rback').checked)pts.push(base);
+ ALTS=Router.alternatives(pts,$('rlabel').value||'מקטע חדש',$('rtime').value);
+ const HN={g:'ירוק',b:'כחול',r:'אדום',k:'שחור'};
+ $('ralts').innerHTML=ALTS.map((a,i)=>{
+  if(!a.seg)return `<div class="alt-card" style="opacity:.55;cursor:default"><h4>${a.level.name}</h4><small>${a.same?'אותו מסלול כמו האפשרות הקלה יותר':'אין מסלול ברמה הזו'}</small></div>`;
+  const s=a.seg,hard=s.steps.filter(x=>x.t==='piste').reduce((m,x)=>'gbrk'.indexOf(x.d)>'gbrk'.indexOf(m)?x.d:m,'g');
+  return `<div class="alt-card" data-i="${i}"><h4>${a.level.name}</h4><div>⏱ ${s.min} דק׳ · ⛷ ${s.ski_km} ק״מ · 🚠 ${s.lifts} מעליות</div><div>הכי קשה בדרך: <span class="dot" style="background:${COL[hard]}"></span>${HN[hard]}</div><small>${s.steps.map(x=>x.t==='lift'?'🚠 '+esc(x.name):'<span class="dot" style="background:'+COL[x.d]+'"></span>'+esc(x.name)).join(' ← ')}</small><div style="margin-top:8px"><button data-pick="${i}">בחר מסלול זה</button></div></div>`}).join('');
+ $('rstate').textContent='';
+};
+$('ralts').onclick=e=>{
+ const c=e.target.closest('.alt-card');if(!c||c.dataset.i===undefined)return;const a=ALTS[+c.dataset.i];
+ document.querySelectorAll('.alt-card').forEach(x=>x.classList.toggle('on',x===c));
+ prevLayer.clearLayers();L.polyline(a.seg.coords,{color:'#111',weight:9,opacity:.9}).addTo(prevLayer);L.polyline(a.seg.coords,{color:'#ffd000',weight:5}).addTo(prevLayer);AM.fitBounds(L.latLngBounds(a.seg.coords),{padding:[30,30]});
+ if(e.target.dataset.pick!==undefined){
+  const s=JSON.parse(JSON.stringify(a.seg));s.label=$('rlabel').value||s.label;s.time=$('rtime').value;
+  syncSegs();RSEGS.push(s);RDIRTY=true;drawSegs();STOPS=[];$('rlabel').value='';drawStops();
+  msg('rmsg','המקטע נוסף לרשימה. לחץ "שמור מסלולי יום" כדי לפרסם.','ok');window.scrollTo({top:$('rsegs').offsetTop-80,behavior:'smooth'})}
+};
+
+/* ---------- users ---------- */
+function initUsers(){
+ onSnapshot(collection(db,'users'),s=>{
+  $('utab').innerHTML='<tr><th>אימייל</th><th>תפקיד</th><th></th></tr>'+s.docs.map(d=>`<tr><td dir="ltr">${esc(d.id)}</td><td>${esc(d.data().role)}</td><td><button class="alt red" data-e="${esc(d.id)}">הסר</button></td></tr>`).join('')});
+ $('uadd').onclick=async()=>{const m=$('uem').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m))return msg('umsg','אימייל לא תקין','err');
+  try{await setDoc(doc(db,'users',m),{email:m,role:'editor',ts:serverTimestamp()});$('uem').value='';msg('umsg','נוסף. הוא נרשם בדף הזה עם אותו אימייל ומאמת אותו.','ok')}catch(e){msg('umsg',eText(e),'err')}};
+ $('utab').onclick=async e=>{const m=e.target.dataset.e;if(m&&confirm('להסיר את '+m+'?')){try{await deleteDoc(doc(db,'users',m))}catch(x){msg('umsg',eText(x),'err')}}};
+}
+</script>
+</body>
+</html>

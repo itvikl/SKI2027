@@ -1,6 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function em() { return request.auth.token.email.lower(); }
+    function isAdmin() { return verified() && em() == 'vitol1994ivk@gmail.com'; }
+    function isEditor() {
+      return isAdmin() || (verified()
+        && exists(/databases/$(database)/documents/users/$(em()))
+        && get(/databases/$(database)/documents/users/$(em())).data.role == 'editor');
+    }
+
     // שירים משותפים לפלייליסט: כולם קוראים, אפשר להוסיף שיר (עד 100 תווים), בלי עריכה ומחיקה
     match /songs/{id} {
       allow read: if true;
@@ -14,6 +23,21 @@ service cloud.firestore {
       allow write: if request.resource.data.keys().hasOnly(['list'])
         && request.resource.data.list is list
         && request.resource.data.list.size() <= 8;
+    }
+    // תוכנית הימים: כולם קוראים, רק עורכים כותבים
+    match /plan/{day} {
+      allow read: if true;
+      allow write: if isEditor() && day.matches('^[0-9]+$');
+    }
+    // מסלולי המפה שנבחרו באדמין
+    match /routes/{day} {
+      allow read: if true;
+      allow write: if isEditor() && day.matches('^[0-9]+$');
+    }
+    // רשימת העורכים: רק האדמין מנהל, וכל משתמש רואה את הרשומה של עצמו
+    match /users/{email} {
+      allow read: if isAdmin() || (verified() && email == em());
+      allow write: if isAdmin();
     }
   }
 }
