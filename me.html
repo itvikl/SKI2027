@@ -100,6 +100,12 @@ input[type=number],input[type=date]{background:#09182a;border:1px solid var(--li
    <input id="sname" type="text" placeholder="שם (לא חובה)" maxlength="40" style="flex:1;min-width:120px">
    <button>הוסף</button>
   </form>
+  <div style="margin:14px 0;padding:12px;border:1px dashed var(--line);border-radius:12px">
+   <b>📍 מדידת GPS</b>
+   <p class="mut" style="margin:4px 0 8px">לוחצים "התחל" ומשאירים את הדף פתוח והמסך דלוק (ננעל אוטומטית שלא ייכבה). הירידות והמעליות מזוהות לפי שינוי הגובה, ורק ירידות נספרות. אפשר גם להעלות קובץ GPX מ-Slopes, Strava או שעון.</p>
+   <div class="row"><button type="button" id="gStart">▶ התחל מדידה</button><button type="button" class="alt hide" id="gStop">⏹ סיים ושמור</button><label class="alt" style="display:inline-block;margin:0;padding:9px 16px;border-radius:8px;background:#1b3553;cursor:pointer;color:var(--txt);font-weight:700">⬆ קובץ GPX<input type="file" id="gFile" accept=".gpx" class="hide"></label></div>
+   <div id="gLive" class="mut" style="margin-top:8px"></div>
+  </div>
   <div id="sday"></div>
   <h2 style="margin-top:18px">סיכום הטיול</h2>
   <div id="stotal"></div>
@@ -111,6 +117,7 @@ input[type=number],input[type=date]{background:#09182a;border:1px solid var(--li
 </main>
 
 <script src="js/pack.js"></script>
+<script src="js/gps.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -182,18 +189,26 @@ $('xform').onsubmit=e=>{e.preventDefault();const t=$('xin').value.trim();if(!t||
 
 // ---- יומן גלישה: ירידות נספרות, מעליות נרשמות בנפרד ולא נספרות ----
 const fmt=n=>(Math.round(n*10)/10).toFixed(1);
-const sum=a=>{const r=a.filter(e=>e.t==='run'),l=a.filter(e=>e.t==='lift');return{rk:r.reduce((x,e)=>x+e.km,0),rn:r.length,lk:l.reduce((x,e)=>x+e.km,0),ln:l.length}};
+const hm=ms=>new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+'ש׳ '+(m%60)+'ד׳':m+' ד׳'};
+const sum=a=>{const r=a.filter(e=>e.t==='run'),l=a.filter(e=>e.t==='lift'),T=r.filter(e=>e.a&&e.b),rk=r.reduce((x,e)=>x+e.km,0),rt=T.reduce((x,e)=>x+e.b-e.a,0),tk=T.reduce((x,e)=>x+e.km,0),mx=r.filter(e=>e.mx).map(e=>e.mx),mn=r.filter(e=>e.mn).map(e=>e.mn);
+ return{rk,rn:r.length,lk:l.reduce((x,e)=>x+e.km,0),ln:l.length,vert:r.reduce((x,e)=>x+(e.v||0),0),first:T.length?Math.min(...T.map(e=>e.a)):null,last:T.length?Math.max(...T.map(e=>e.b)):null,rt,lt:l.filter(e=>e.a&&e.b).reduce((x,e)=>x+e.b-e.a,0),
+  mx:mx.length?Math.max(...mx):null,mn:mn.length?Math.min(...mn):null,av:rt>0?tk/(rt/3600000):null,top:r.length?Math.max(...r.map(e=>e.km)):0}};
 const dlabel=d=>{const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y};
 const today=()=>{const t=new Date(),d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return d>='2027-01-07'&&d<='2027-01-17'?d:'2027-01-08'};
 $('sdate').value=today();$('sdate').min='2027-01-01';$('sdate').max='2027-02-28';
-const tcards=(s,t)=>`<div class="sk"><div><b>${fmt(s.rk)}</b><small>ק"מ גלישה</small></div><div><b>${s.rn}</b><small>ירידות</small></div><div class="lf"><b>${s.ln}</b><small>מעליות (לא נספרות)</small></div><div class="lf"><b>${fmt(s.lk)}</b><small>ק"מ מעליות (לא נספרים)</small></div></div>`;
+const cell=(v,l,c)=>`<div${c?` class="${c}"`:''}><b>${v}</b><small>${l}</small></div>`;
+const tcards=s=>`<div class="sk">${cell(fmt(s.rk),'ק"מ גלישה')}${cell(s.rn,'ירידות')}${s.vert?cell(s.vert.toLocaleString('he-IL')+' מ׳','ירידה אנכית'):''}${s.rn?cell(fmt(s.top),'הירידה הארוכה (ק"מ)'):''}</div>`+
+ (s.first?`<div class="sk">${cell(hm(s.first),'תחילת גלישה')}${cell(hm(s.last),'סיום גלישה')}${cell(dur(s.rt),'זמן גלישה')}${s.lt?cell(dur(s.lt),'זמן במעליות','lf'):''}</div>`:'')+
+ (s.mx!=null||s.av!=null?`<div class="sk">${s.mx!=null?cell(Math.round(s.mx),'קמ"ש מקסימלית'):''}${s.av!=null?cell(Math.round(s.av),'קמ"ש ממוצעת'):''}${s.mn!=null?cell(Math.round(s.mn),'קמ"ש מינימלית (בתנועה)'):''}</div>`:'')+
+ `<div class="sk">${cell(s.ln,'מעליות (לא נספרות)','lf')}${cell(fmt(s.lk),'ק"מ מעליות (לא נספרים)','lf')}</div>`;
 function drawSki(){
  const d=$('sdate').value,list=ski[d]||[];
- $('sday').innerHTML=(d?`<h3 style="margin:14px 0 4px">${dlabel(d)}</h3>`:'')+tcards(sum(list))+(list.length?list.map((e,i)=>`<div class="ent ${e.t}"><span>${e.t==='run'?'⛷️':'🚠'}</span><span>${esc(e.n||(e.t==='run'?'ירידה':'מעלית'))}</span><b>${fmt(e.km)} ק"מ</b><button class="x" data-sdel="${i}" title="מחיקה">✕</button></div>`).join(''):'<span class="mut">עוד לא נרשם כלום ביום הזה.</span>');
+ $('sday').innerHTML=(d?`<h3 style="margin:14px 0 4px">${dlabel(d)}</h3>`:'')+tcards(sum(list))+(list.length?list.map((e,i)=>`<div class="ent ${e.t}"><span>${e.t==='run'?'⛷️':'🚠'}</span><span>${esc(e.n||(e.t==='run'?'ירידה':'מעלית'))}</span><small class="mut">${e.a?hm(e.a)+' · ':''}${e.mx?Math.round(e.mx)+' קמ"ש מקס · ':''}${e.v?e.v+' מ׳ · ':''}</small><b>${fmt(e.km)} ק"מ</b><button class="x" data-sdel="${i}" title="מחיקה">✕</button></div>`).join(''):'<span class="mut">עוד לא נרשם כלום ביום הזה.</span>');
  const days=Object.keys(ski).filter(k=>ski[k].length).sort();
  const all=sum(days.flatMap(k=>ski[k]));
  $('stotal').innerHTML=days.length?tcards(all):'<span class="mut">עדיין אין נתונים.</span>';
- $('sdays').innerHTML=days.map(k=>{const s=sum(ski[k]);return `<div class="dayrow" data-d="${k}"><span>${dlabel(k)}</span><span><b>${fmt(s.rk)} ק"מ גלישה</b> <small class="mut">· ${s.rn} ירידות · ${s.ln} מעליות (לא נספרו)</small></span></div>`}).join('');
+ $('sdays').innerHTML=days.map(k=>{const s=sum(ski[k]);return `<div class="dayrow" data-d="${k}"><span>${dlabel(k)}</span><span><b>${fmt(s.rk)} ק"מ גלישה</b> <small class="mut">· ${s.rn} ירידות${s.first?' · '+hm(s.first)+'–'+hm(s.last):''}${s.mx!=null?' · מקס '+Math.round(s.mx)+' קמ"ש':''} · ${s.ln} מעליות (לא נספרו)</small></span></div>`}).join('');
 }
 function saveSki(){
  window.__sbusy=true;clearTimeout(window.__st);
@@ -207,6 +222,33 @@ $('sform').onsubmit=e=>{e.preventDefault();const d=$('sdate').value,km=Math.roun
  const n=$('sname').value.trim().slice(0,40);a.push(n?{t:stype,km,n}:{t:stype,km});$('skm').value='';$('sname').value='';drawSki();saveSki()};
 $('sday').onclick=e=>{const i=e.target.dataset.sdel;if(i===undefined)return;const d=$('sdate').value;ski[d].splice(+i,1);if(!ski[d].length)delete ski[d];drawSki();saveSki()};
 $('sdays').onclick=e=>{const r=e.target.closest('.dayrow');if(r){$('sdate').value=r.dataset.d;drawSki()}};
+
+// ---- GPS חי ----
+let gw=null,gpts=[],gwake=null;
+try{gpts=JSON.parse(localStorage.getItem('gpsPts')||'[]')}catch(e){}
+const gLive=()=>{const sg=GPS.segments(gpts),r=sg.filter(x=>x.t==='run').reduce((a,x)=>a+x.km,0);$('gLive').textContent=(gw!==null?'🔴 מודד · ':'')+gpts.length+' נקודות · ק"מ גלישה עד כה: '+fmt(r)};
+function gSave(){try{localStorage.setItem('gpsPts',JSON.stringify(gpts.slice(-20000)))}catch(e){}}
+async function gStart(){
+ if(!navigator.geolocation)return msg('smsg','המכשיר לא תומך ב-GPS בדפדפן','err');
+ try{if(navigator.wakeLock)gwake=await navigator.wakeLock.request('screen')}catch(e){}
+ gw=navigator.geolocation.watchPosition(p=>{const c=p.coords;gpts.push({lat:c.latitude,lon:c.longitude,alt:c.altitude,acc:c.accuracy,ts:p.timestamp});if(gpts.length%5===0)gSave();gLive()},e=>msg('smsg','GPS: '+(e.code===1?'לא אישרת גישה למיקום':e.message),'err'),{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ $('gStart').classList.add('hide');$('gStop').classList.remove('hide');gLive();
+}
+function gFinish(points,label){
+ const sg=GPS.segments(points);
+ if(!sg.length){msg('smsg','לא זוהו ירידות או מעליות (חסר מידע גובה או שהמסלול קצר)','err');return}
+ const d=$('sdate').value,a=ski[d]=ski[d]||[];
+ sg.forEach(x=>a.push(Object.assign({n:label},x)));
+ drawSki();saveSki();
+ const r=sg.filter(x=>x.t==='run');msg('smsg','נוספו '+r.length+' ירידות ('+fmt(r.reduce((s,x)=>s+x.km,0))+' ק"מ) ו-'+(sg.length-r.length)+' מעליות ליום '+dlabel(d),'ok');
+}
+$('gStart').onclick=gStart;
+$('gStop').onclick=()=>{if(gw!==null)navigator.geolocation.clearWatch(gw);gw=null;if(gwake){gwake.release();gwake=null}
+ $('gStop').classList.add('hide');$('gStart').classList.remove('hide');
+ gFinish(gpts,'GPS');gpts=[];localStorage.removeItem('gpsPts');gLive()};
+$('gFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{gFinish(GPS.parseGPX(await f.text()),'GPX')}catch(x){msg('smsg','קובץ לא תקין','err')}e.target.value=''};
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&gw!==null&&navigator.wakeLock){try{gwake=await navigator.wakeLock.request('screen')}catch(e){}}});
+if(gpts.length)gLive();
 </script>
 </body>
 </html>
